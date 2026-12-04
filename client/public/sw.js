@@ -1,5 +1,5 @@
 // Amanda Brownies Event PWA Service Worker
-const CACHE_NAME = 'amanda-event-v3';
+const CACHE_NAME = 'amanda-event-v4';
 const STATIC_PRECACHE = [
   '/manifest.webmanifest',
   '/manifest.json',
@@ -42,6 +42,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/uploads') ||
+    url.pathname.startsWith('/supabase-proxy') ||
     url.hostname.includes('supabase.co') ||
     request.method !== 'GET'
   ) {
