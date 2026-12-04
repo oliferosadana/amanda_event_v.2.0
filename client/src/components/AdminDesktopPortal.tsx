@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, EventItem, ScreenType, ActivationType } from '../types';
-import { formatRupiah, formatDate, verifyEvent, fetchActivationTypes } from '../api';
+import { formatRupiah, formatDate, verifyEvent, updateEvent, fetchActivationTypes } from '../api';
 import { UserManagementView } from './UserManagementView';
 import { ActivationTypesManagementView } from './ActivationTypesManagementView';
 import { VisualAnalyticsView } from './VisualAnalyticsView';
@@ -32,7 +32,9 @@ import {
   Layers,
   Tag,
   BarChart3,
-  Smartphone
+  Smartphone,
+  Pencil,
+  Save
 } from 'lucide-react';
 
 interface AdminDesktopPortalProps {
@@ -60,6 +62,75 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
   const [activationTypes, setActivationTypes] = useState<ActivationType[]>([]);
+  const [isEditingEvent, setIsEditingEvent] = useState<boolean>(false);
+  const [savingEdit, setSavingEdit] = useState<boolean>(false);
+  const [editForm, setEditForm] = useState<{
+    type: string;
+    title: string;
+    location: string;
+    date: string;
+    time: string;
+    sdm: string;
+    targetQty: number;
+    targetRevenue: number;
+    notes: string;
+  }>({
+    type: '',
+    title: '',
+    location: '',
+    date: '',
+    time: '',
+    sdm: '',
+    targetQty: 0,
+    targetRevenue: 0,
+    notes: ''
+  });
+
+  useEffect(() => {
+    setIsEditingEvent(false);
+  }, [inspectEvent?.id]);
+
+  const startEditInspectEvent = () => {
+    if (!inspectEvent) return;
+    setEditForm({
+      type: inspectEvent.type || '',
+      title: inspectEvent.title || '',
+      location: inspectEvent.location || '',
+      date: inspectEvent.date || '',
+      time: inspectEvent.time || '',
+      sdm: (inspectEvent.sdm || []).join(', '),
+      targetQty: inspectEvent.targetQty || 0,
+      targetRevenue: inspectEvent.targetRevenue || 0,
+      notes: inspectEvent.notes || ''
+    });
+    setIsEditingEvent(true);
+  };
+
+  const handleSaveAdminEdit = async () => {
+    if (!inspectEvent) return;
+    setSavingEdit(true);
+    const res = await updateEvent(currentUser.username, inspectEvent.id, {
+      type: editForm.type,
+      title: editForm.title,
+      location: editForm.location,
+      date: editForm.date,
+      time: editForm.time,
+      sdm: editForm.sdm.split(',').map(s => s.trim()).filter(Boolean),
+      targetQty: Number(editForm.targetQty) || 0,
+      targetRevenue: Number(editForm.targetRevenue) || 0,
+      notes: editForm.notes
+    });
+    setSavingEdit(false);
+
+    if (res.success && res.event) {
+      setInspectEvent(res.event);
+      setIsEditingEvent(false);
+      onRefresh();
+      onToast(`Data aktivasi ${inspectEvent.id} berhasil diperbarui`);
+    } else {
+      onToast(res.message || 'Gagal memperbarui data aktivasi');
+    }
+  };
 
   const loadActivationTypesData = async () => {
     const list = await fetchActivationTypes();
@@ -798,6 +869,112 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
             {/* Modal Scrollable Body */}
             <div className="p-6 overflow-y-auto space-y-5 text-xs text-[#231B14] bg-white">
+              {isEditingEvent ? (
+                <div className="bg-[#FAF6EE] p-4 rounded-xl border border-[#D8C9A8] space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#D8C9A8] pb-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#4F5B2A] m-0 flex items-center gap-1.5">
+                      <Pencil size={13} /> Edit Data Aktivasi (Akses Admin Pusat)
+                    </h4>
+                    <span className="text-[11px] text-[#625547]">ID: <b>{inspectEvent.id}</b></span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">Jenis Aktivasi</label>
+                      <select
+                        value={editForm.type}
+                        onChange={e => setEditForm(prev => ({ ...prev, type: e.target.value }))}
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs font-semibold text-[#231B14]"
+                      >
+                        {activationTypes.map(t => (
+                          <option key={t.id} value={t.name}>{t.name}</option>
+                        ))}
+                        {!activationTypes.some(t => t.name === editForm.type) && editForm.type && (
+                          <option value={editForm.type}>{editForm.type}</option>
+                        )}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">Nama Kegiatan</label>
+                      <input
+                        value={editForm.title}
+                        onChange={e => setEditForm(prev => ({ ...prev, title: e.target.value }))}
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">Lokasi Acara</label>
+                      <input
+                        value={editForm.location}
+                        onChange={e => setEditForm(prev => ({ ...prev, location: e.target.value }))}
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Tanggal</label>
+                        <input
+                          type="date"
+                          value={editForm.date}
+                          onChange={e => setEditForm(prev => ({ ...prev, date: e.target.value }))}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Jam Kegiatan</label>
+                        <input
+                          value={editForm.time}
+                          onChange={e => setEditForm(prev => ({ ...prev, time: e.target.value }))}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">SDM Bertugas (pisah koma)</label>
+                      <input
+                        value={editForm.sdm}
+                        onChange={e => setEditForm(prev => ({ ...prev, sdm: e.target.value }))}
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Target Qty (Box)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={editForm.targetQty}
+                          onChange={e => {
+                            const val = Number(e.target.value);
+                            setEditForm(prev => ({ ...prev, targetQty: val, targetRevenue: val * 54000 }));
+                          }}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Target Revenue (Rp)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={editForm.targetRevenue}
+                          onChange={e => setEditForm(prev => ({ ...prev, targetRevenue: Number(e.target.value) }))}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">Keterangan</label>
+                      <textarea
+                        rows={2}
+                        value={editForm.notes}
+                        onChange={e => setEditForm(prev => ({ ...prev, notes: e.target.value }))}
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
               {/* Event Meta Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="p-3 bg-[#FAF6EE] rounded-xl border border-[#D8C9A8]">
@@ -954,38 +1131,70 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                   })()}
                 </div>
               </div>
+                </>
+              )}
             </div>
 
             {/* Modal Actions Footer */}
-            <div className="bg-[#FAF6EE] px-6 py-4 border-t border-[#D8C9A8] flex items-center justify-between">
+            <div className="bg-[#FAF6EE] px-6 py-4 border-t border-[#D8C9A8] flex items-center justify-between flex-wrap gap-2">
               <div className="text-xs text-[#625547]">
                 ID Database: <code className="bg-[#EDE4D3] px-1 py-0.5 rounded font-mono text-[#231B14]">{inspectEvent.id}</code>
               </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setInspectEvent(null)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-white border border-[#D8C9A8] text-[#231B14] hover:bg-[#EDE4D3] transition-all"
-                >
-                  Tutup
-                </button>
-
-                {inspectEvent.status === 'planned' ? (
-                  <button
-                    onClick={e => handleVerify(e, inspectEvent.id)}
-                    disabled={verifyingId === inspectEvent.id}
-                    className="px-4 py-2 text-xs font-bold rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 shadow-sm transition-all flex items-center gap-1.5"
-                  >
-                    <ShieldCheck size={15} />
-                    {verifyingId === inspectEvent.id ? 'Memverifikasi...' : 'Verifikasi Aktivasi (Kirim ke Outlet)'}
-                  </button>
-                ) : inspectEvent.status === 'verified' ? (
-                  <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#F4ECDF] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5">
-                    <ShieldCheck size={15} /> Aktivasi Terverifikasi (Tampil di Realisasi Outlet)
-                  </span>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {isEditingEvent ? (
+                  <>
+                    <button
+                      onClick={() => setIsEditingEvent(false)}
+                      disabled={savingEdit}
+                      className="px-4 py-2 text-xs font-semibold rounded-lg bg-white border border-[#D8C9A8] text-[#231B14] hover:bg-[#EDE4D3] transition-all"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      onClick={handleSaveAdminEdit}
+                      disabled={savingEdit}
+                      className="px-4 py-2 text-xs font-bold rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] shadow-sm transition-all flex items-center gap-1.5"
+                    >
+                      <Save size={14} />
+                      {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
+                    </button>
+                  </>
                 ) : (
-                  <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#FAF6EE] text-[#161C08] border border-[#D8C9A8] flex items-center gap-1.5">
-                    <CheckCircle2 size={15} /> Laporan Realisasi Selesai
-                  </span>
+                  <>
+                    <button
+                      onClick={() => setInspectEvent(null)}
+                      className="px-4 py-2 text-xs font-semibold rounded-lg bg-white border border-[#D8C9A8] text-[#231B14] hover:bg-[#EDE4D3] transition-all"
+                    >
+                      Tutup
+                    </button>
+
+                    <button
+                      onClick={startEditInspectEvent}
+                      className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#B8892D] text-[#8C671D] hover:bg-[#F4ECDF] transition-all flex items-center gap-1.5"
+                    >
+                      <Pencil size={14} />
+                      Edit Aktivasi
+                    </button>
+
+                    {inspectEvent.status === 'planned' ? (
+                      <button
+                        onClick={e => handleVerify(e, inspectEvent.id)}
+                        disabled={verifyingId === inspectEvent.id}
+                        className="px-4 py-2 text-xs font-bold rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 shadow-sm transition-all flex items-center gap-1.5"
+                      >
+                        <ShieldCheck size={15} />
+                        {verifyingId === inspectEvent.id ? 'Memverifikasi...' : 'Verifikasi Aktivasi (Kirim ke Outlet)'}
+                      </button>
+                    ) : inspectEvent.status === 'verified' ? (
+                      <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#F4ECDF] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5">
+                        <ShieldCheck size={15} /> Aktivasi Terverifikasi
+                      </span>
+                    ) : (
+                      <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#FAF6EE] text-[#161C08] border border-[#D8C9A8] flex items-center gap-1.5">
+                        <CheckCircle2 size={15} /> Laporan Realisasi Selesai
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
             </div>

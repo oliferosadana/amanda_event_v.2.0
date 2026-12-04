@@ -639,6 +639,122 @@ export async function createEvent(username: string, payload: any): Promise<Event
   }
 }
 
+export async function updateEvent(
+  username: string,
+  eventId: string,
+  payload: any
+): Promise<{ success: boolean; message?: string; event?: EventItem }> {
+  const isAdmin = username.toLowerCase() === 'admin';
+  const sdmArr = Array.isArray(payload.sdm)
+    ? payload.sdm
+    : typeof payload.sdm === 'string'
+      ? payload.sdm.split(',').map((s: string) => s.trim()).filter(Boolean)
+      : undefined;
+
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      // Check current status if non-admin
+      if (!isAdmin) {
+        const { data: existing, error: fetchErr } = await supabase
+          .from('events')
+          .select('status')
+          .eq('id', eventId)
+          .single();
+        if (fetchErr || !existing) {
+          return { success: false, message: 'Kegiatan tidak ditemukan' };
+        }
+        if (existing.status !== 'planned') {
+          return {
+            success: false,
+            message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Pusat.'
+          };
+        }
+      }
+
+      const updates: any = {
+        updated_at: new Date().toISOString()
+      };
+      if (payload.type) updates.type = payload.type;
+      if (payload.title) updates.title = payload.title;
+      if (payload.location) updates.location = payload.location;
+      if (payload.date) updates.date = payload.date;
+      if (payload.time) updates.time = payload.time;
+      if (sdmArr) updates.sdm = sdmArr;
+      if (payload.targetQty !== undefined) updates.target_qty = Number(payload.targetQty);
+      if (payload.targetRevenue !== undefined) updates.target_revenue = Number(payload.targetRevenue);
+      if (payload.notes !== undefined) updates.notes = payload.notes;
+
+      const { data, error } = await supabase
+        .from('events')
+        .update(updates)
+        .eq('id', eventId)
+        .select(`*, realizations (*), event_photos (*)`)
+        .single();
+
+      if (error || !data) {
+        return { success: false, message: error?.message || 'Gagal memperbarui aktivasi' };
+      }
+
+      const r = data.realizations && data.realizations.length > 0 ? data.realizations[0] : null;
+      return {
+        success: true,
+        message: 'Aktivasi berhasil diperbarui',
+        event: {
+          id: data.id,
+          outletId: data.outlet_id,
+          outletName: data.outlet_name,
+          createdBy: data.created_by,
+          type: data.type,
+          title: data.title,
+          location: data.location,
+          date: data.date,
+          time: data.time,
+          sdm: data.sdm || [],
+          targetQty: data.target_qty,
+          targetRevenue: Number(data.target_revenue),
+          notes: data.notes || '',
+          status: data.status as 'planned' | 'completed' | 'verified',
+          verifiedAt: data.verified_at || undefined,
+          verifiedBy: data.verified_by || undefined,
+          realization: r
+            ? {
+                completedAt: r.completed_at,
+                actualQty: r.actual_qty,
+                actualRevenue: Number(r.actual_revenue),
+                sdm: r.sdm || [],
+                evaluasi: r.evaluasi || '',
+                hasConstraint: r.has_constraint || false,
+                isVerified: r.is_verified || false,
+                photos: (data.event_photos || []).map((p: any) => ({
+                  caption: p.caption || '',
+                  url: p.url
+                }))
+              }
+            : null,
+          createdAt: data.created_at
+        }
+      };
+    } catch (err: any) {
+      return { success: false, message: err.message || 'Gagal memperbarui aktivasi di Supabase' };
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user': username
+      },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    console.error('updateEvent error:', err);
+    return { success: false, message: 'Gagal terhubung ke server' };
+  }
+}
+
 export async function submitRealization(username: string, eventId: string, payload: any): Promise<boolean> {
   if (isSupabaseConfigured() && supabase) {
     try {

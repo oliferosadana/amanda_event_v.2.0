@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { User, EventItem, StatsData, ScreenType, UserRole } from './types';
-import { fetchEvents, fetchStats, fetchUsers, createEvent, generateEventId } from './api';
+import { fetchEvents, fetchStats, fetchUsers, createEvent, updateEvent, generateEventId } from './api';
 import { HomeScreen } from './components/HomeScreen';
 import { PlanListScreen } from './components/PlanListScreen';
 import { PlanDetailScreen } from './components/PlanDetailScreen';
@@ -237,6 +237,19 @@ export function App() {
     return true;
   };
 
+  // Update existing plan (outlet only allowed when status === 'planned')
+  const handleUpdatePlan = async (eventId: string, formData: any): Promise<boolean> => {
+    if (!currentUser) return false;
+    const res = await updateEvent(currentUser.username, eventId, formData);
+    if (res.success && res.event) {
+      setEvents(prev => prev.map(e => (e.id === res.event!.id ? res.event! : e)));
+      await loadData(currentUser);
+      return true;
+    }
+    showToast(res.message || 'Gagal memperbarui rencana aktivasi');
+    return false;
+  };
+
   // Sequence ID format [KODE][YY][MM]-[00X] (e.g. BPP2611-002)
   const todayStr = new Date().toISOString().split('T')[0];
   const nextId = currentUser ? generateEventId(currentUser.outletId || 'BPP', todayStr, events) : '';
@@ -339,6 +352,17 @@ export function App() {
                 nextId={nextId}
                 onNavigate={handleNavigate}
                 onSubmit={handleCreatePlan}
+                onToast={showToast}
+              />
+            )}
+
+            {currentUser && currentScreen === 's-edit-rencana' && selectedEvent && selectedEvent.status === 'planned' && (
+              <PlanFormModal
+                currentUser={currentUser}
+                events={events}
+                editingEvent={selectedEvent}
+                onNavigate={handleNavigate}
+                onSubmit={(formData) => handleUpdatePlan(selectedEvent.id, formData)}
                 onToast={showToast}
               />
             )}

@@ -622,6 +622,62 @@ app.post('/api/events', (req, res) => {
   });
 });
 
+// Update Rencana Aktivasi (PIC hanya boleh edit jika belum diverifikasi; Admin boleh edit kapan saja)
+app.put('/api/events/:id', (req, res) => {
+  const user = req.user;
+  const events = getEvents();
+  const index = events.findIndex(e => e.id.toUpperCase() === req.params.id.toUpperCase());
+
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: 'Kegiatan tidak ditemukan' });
+  }
+
+  const event = events[index];
+
+  if (user.role === 'pic') {
+    if (event.outletId !== user.outletId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses ditolak: Anda tidak memiliki izin untuk mengubah kegiatan outlet lain'
+      });
+    }
+    if (event.status !== 'planned') {
+      return res.status(403).json({
+        success: false,
+        message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Pusat untuk perubahan.'
+      });
+    }
+  }
+
+  const body = req.body;
+  let sdmArr = event.sdm;
+  if (Array.isArray(body.sdm)) {
+    sdmArr = body.sdm.filter(Boolean);
+  } else if (typeof body.sdm === 'string' && body.sdm.trim()) {
+    sdmArr = body.sdm.split(',').map(s => s.trim()).filter(Boolean);
+  }
+
+  if (body.type) event.type = body.type;
+  if (body.title) event.title = body.title;
+  if (body.location) event.location = body.location;
+  if (body.date) event.date = body.date;
+  if (body.time) event.time = body.time;
+  event.sdm = sdmArr;
+  if (body.targetQty !== undefined) event.targetQty = parseInt(body.targetQty, 10) || event.targetQty;
+  if (body.targetRevenue !== undefined) event.targetRevenue = parseInt(body.targetRevenue, 10) || event.targetRevenue;
+  if (body.notes !== undefined) event.notes = body.notes;
+  event.updatedAt = new Date().toISOString();
+
+  events[index] = event;
+  saveEvents(events);
+
+  res.json({
+    success: true,
+    message: 'Rencana aktivasi berhasil diperbarui',
+    event
+  });
+});
+
 // Submit Report Realisasi Kegiatan + Dokumentasi
 app.post('/api/events/:id/realization', (req, res) => {
   const user = req.user;

@@ -192,6 +192,18 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (photoSlots.some(s => s.isUploading)) {
+      onToast('Tunggu hingga seluruh proses unggah foto selesai');
+      return;
+    }
+
+    const missingPhotos = photoSlots.filter(s => !s.url);
+    if (missingPhotos.length > 0) {
+      onToast(`Wajib mengunggah ${missingPhotos.length} foto dokumentasi yang belum terisi sebelum mengirim realisasi!`);
+      return;
+    }
+
     setSubmitting(true);
 
     const parsedRev = parseInt(actualRevenue.replace(/[^0-9]/g, ''), 10);
@@ -400,11 +412,18 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
         <div className="sec" style={{ padding: '8px 0 4px' }}>
           <div className="sec-head">
             <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <ShieldCheck size={16} color="#4F5B2A" /> 4 Bukti Verifikasi Kegiatan
+              <ShieldCheck size={16} color="#4F5B2A" /> 4 Bukti Verifikasi Kegiatan (Wajib)
             </h4>
+            <span style={{
+              fontSize: '10.5px',
+              fontWeight: 700,
+              color: photoSlots.every(s => !!s.url) ? '#4F5B2A' : '#DC2626'
+            }}>
+              {photoSlots.filter(s => !!s.url).length}/4 Foto
+            </span>
           </div>
           <p style={{ fontSize: '11px', color: '#625547', margin: '0 0 10px' }}>
-            Ketuk tombol kamera / kartu untuk mengunggah foto langsung dari kamera atau galeri:
+            Wajib mengunggah seluruh 4 foto dokumentasi kegiatan di bawah ini sebelum mengirim realisasi:
           </p>
         </div>
 
@@ -486,8 +505,8 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
                       {renderSlotIcon(slot.id)}
                     </div>
                     <div className="photo-card-title">{slot.name}</div>
-                    <span className="photo-card-status" style={{ color: '#4F5B2A' }}>
-                      <Camera size={11} strokeWidth={2.2} /> Ketuk Upload Foto
+                    <span className="photo-card-status" style={{ color: '#DC2626', fontWeight: 700 }}>
+                      <Camera size={11} strokeWidth={2.2} /> Wajib Upload Foto
                     </span>
                   </>
                 )}

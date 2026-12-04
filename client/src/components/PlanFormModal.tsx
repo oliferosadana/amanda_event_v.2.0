@@ -6,8 +6,9 @@ import { ChevronLeft, Sparkles, Send, CheckCircle2 } from 'lucide-react';
 interface PlanFormModalProps {
   currentUser: User;
   events?: EventItem[];
+  editingEvent?: EventItem | null;
   nextId?: string;
-  onNavigate: (screen: ScreenType) => void;
+  onNavigate: (screen: ScreenType, eventId?: string) => void;
   onSubmit: (formData: any) => Promise<boolean>;
   onToast: (msg: string) => void;
 }
@@ -15,11 +16,13 @@ interface PlanFormModalProps {
 export const PlanFormModal: React.FC<PlanFormModalProps> = ({
   currentUser,
   events = [],
+  editingEvent = null,
   nextId,
   onNavigate,
   onSubmit,
   onToast
 }) => {
+  const isEditMode = !!editingEvent;
   const getTodayLocalStr = () => {
     const now = new Date();
     const y = now.getFullYear();
@@ -28,16 +31,24 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     return `${y}-${m}-${d}`;
   };
 
-  const [type, setType] = useState('POP UP STORE REGULER');
+  const [type, setType] = useState(editingEvent?.type || 'POP UP STORE REGULER');
   const [activationTypes, setActivationTypes] = useState<ActivationType[]>([]);
-  const [title, setTitle] = useState('CREATIVE GENERATION YOSDA CUP DAY-2');
-  const [location, setLocation] = useState('Plaza Balikpapan');
-  const [date, setDate] = useState<string>(() => getTodayLocalStr());
-  const [time, setTime] = useState('14.00 – Selesai');
-  const [sdm, setSdm] = useState(currentUser.name || 'Nabila');
-  const [qty, setQty] = useState(30);
-  const [rev, setRev] = useState('1.620.000');
-  const [notes, setNotes] = useState('—');
+  const [title, setTitle] = useState(editingEvent?.title || 'CREATIVE GENERATION YOSDA CUP DAY-2');
+  const [location, setLocation] = useState(editingEvent?.location || 'Plaza Balikpapan');
+  const [date, setDate] = useState<string>(() => editingEvent?.date || getTodayLocalStr());
+  const [time, setTime] = useState(editingEvent?.time || '14.00 – Selesai');
+  const [sdm, setSdm] = useState(
+    editingEvent?.sdm && editingEvent.sdm.length > 0
+      ? editingEvent.sdm.join(', ')
+      : (currentUser.name || 'Nabila')
+  );
+  const [qty, setQty] = useState(editingEvent?.targetQty ?? 30);
+  const [rev, setRev] = useState(
+    editingEvent?.targetRevenue !== undefined
+      ? editingEvent.targetRevenue.toLocaleString('id-ID')
+      : '1.620.000'
+  );
+  const [notes, setNotes] = useState(editingEvent?.notes || '—');
   const [showSuccess, setShowSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -45,25 +56,30 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     fetchActivationTypes().then(types => {
       const active = types.filter(t => t.isActive);
       setActivationTypes(active);
-      if (active.length > 0 && !active.some(t => t.name === type)) {
+      if (!isEditMode && active.length > 0 && !active.some(t => t.name === type)) {
         setType(active[0].name);
       }
     });
   }, []);
 
-  // Auto-calculated activation ID with format [KODE][YY][MM]-[00X], e.g. BPP2612-001
+  // Auto-calculated activation ID (preserved when editing)
   const [autoId, setAutoId] = useState<string>(() =>
-    generateEventId(currentUser.outletId || 'BPP', date, events)
+    editingEvent ? editingEvent.id : generateEventId(currentUser.outletId || 'BPP', date, events)
   );
 
   useEffect(() => {
-    setAutoId(generateEventId(currentUser.outletId || 'BPP', date, events));
-  }, [date, currentUser.outletId, events]);
+    if (editingEvent) {
+      setAutoId(editingEvent.id);
+    } else {
+      setAutoId(generateEventId(currentUser.outletId || 'BPP', date, events));
+    }
+  }, [date, currentUser.outletId, events, editingEvent]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
 
+    const parsedRev = parseInt(rev.replace(/[^0-9]/g, ''), 10);
     const payload = {
       id: autoId,
       type,
@@ -71,9 +87,9 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
       location,
       date,
       time,
-      sdm: sdm.split(',').map(s => s.trim()),
+      sdm: sdm.split(',').map(s => s.trim()).filter(Boolean),
       targetQty: Number(qty) || 30,
-      targetRevenue: parseInt(rev.replace(/[^0-9]/g, ''), 10) || 1620000,
+      targetRevenue: isNaN(parsedRev) ? 1620000 : parsedRev,
       notes
     };
 
@@ -82,26 +98,42 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
 
     if (success) {
       setShowSuccess(true);
-      onToast(`Rencana ${autoId} tersimpan & terkirim ke pusat`);
+      onToast(
+        isEditMode
+          ? `Rencana ${autoId} berhasil diperbarui`
+          : `Rencana ${autoId} tersimpan & terkirim ke pusat`
+      );
       setTimeout(() => {
-        onNavigate('s-rencana');
-      }, 1400);
+        if (isEditMode) {
+          onNavigate('s-detail-rencana', autoId);
+        } else {
+          onNavigate('s-rencana');
+        }
+      }, 1000);
     }
   };
 
   return (
     <section className="screen active" id="s-buat">
       <div className="p-head-plain">
-        <button className="back" onClick={() => onNavigate('s-home')} title="Batal / Kembali">
+        <button
+          className="back"
+          onClick={() => onNavigate(isEditMode ? 's-detail-rencana' : 's-home', isEditMode ? autoId : undefined)}
+          title="Batal / Kembali"
+        >
           <ChevronLeft size={18} strokeWidth={2.2} />
         </button>
-        <h3>Buat Rencana Aktivasi</h3>
+        <h3>{isEditMode ? 'Edit Rencana Aktivasi' : 'Buat Rencana Aktivasi'}</h3>
       </div>
 
       <div className={`success ${showSuccess ? 'show' : ''}`} id="formOk">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CheckCircle2 size={18} strokeWidth={2.2} />
-          <span>Rencana berhasil dibuat dengan ID <b>{autoId}</b> &amp; tersimpan di pusat.</span>
+          <span>
+            {isEditMode
+              ? <>Perubahan rencana <b>{autoId}</b> berhasil disimpan.</>
+              : <>Rencana berhasil dibuat dengan ID <b>{autoId}</b> &amp; tersimpan di pusat.</>}
+          </span>
         </div>
       </div>
 
@@ -243,7 +275,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
           style={{ width: '100%', margin: '18px 0 6px', opacity: submitting ? 0.7 : 1 }}
         >
           <Send size={16} strokeWidth={2.2} />
-          {submitting ? 'Menyimpan...' : 'Kirim & Simpan Rencana Aktivasi'}
+          {submitting ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan Rencana' : 'Kirim & Simpan Rencana Aktivasi'}
         </button>
       </form>
     </section>

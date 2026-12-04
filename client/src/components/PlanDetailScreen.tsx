@@ -1,7 +1,7 @@
 import React from 'react';
 import { User, EventItem, ScreenType } from '../types';
 import { formatRupiah, formatDate } from '../api';
-import { ChevronLeft, FileCheck, Check, Clock, Calendar, MapPin, Target, Banknote, Users, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ChevronLeft, FileCheck, Check, Clock, Calendar, MapPin, Target, Banknote, Users, ShieldCheck, CheckCircle2, AlertCircle, Pencil } from 'lucide-react';
 
 interface PlanDetailScreenProps {
   currentUser: User;
@@ -141,9 +141,21 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({
       </div>
 
       {currentEvent.status === 'planned' ? (
-        <div style={{ margin: '14px 16px', padding: '12px', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', fontSize: '11.5px', color: '#92400E', display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <Clock size={16} style={{ flexShrink: 0 }} />
-          <span>Rencana aktivasi ini sedang <b>menunggu verifikasi Admin Pusat</b>. Setelah diverifikasi, kegiatan ini akan otomatis tampil di menu <b>Realisasi</b> untuk pengisian laporan hasil penjualan &amp; upload foto.</span>
+        <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {currentUser.role === 'pic' && (
+            <button
+              className="cta"
+              onClick={() => onNavigate('s-edit-rencana', currentEvent.id)}
+              style={{ background: '#4F5B2A', color: '#FAF6EE' }}
+            >
+              <Pencil size={15} strokeWidth={2.2} />
+              Edit Rencana Aktivasi
+            </button>
+          )}
+          <div style={{ padding: '12px', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', fontSize: '11.5px', color: '#92400E', display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <Clock size={16} style={{ flexShrink: 0 }} />
+            <span>Rencana aktivasi ini masih berstatus <b>Belum Verifikasi</b> (masih bisa diedit). Setelah diverifikasi Admin Pusat, rencana tidak dapat diubah lagi oleh outlet dan akan masuk ke menu <b>Realisasi</b>.</span>
+          </div>
         </div>
       ) : currentEvent.status === 'verified' ? (
         <div style={{ padding: '8px 16px' }}>
