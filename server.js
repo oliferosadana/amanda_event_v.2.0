@@ -29,7 +29,11 @@ if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 app.use('/uploads', express.static(UPLOADS_DIR, { dotfiles: 'allow' }));
 app.get('/sw.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.sendFile(path.join(CLIENT_DIST, 'sw.js'));
+  const distSw = path.join(CLIENT_DIST, 'sw.js');
+  if (fs.existsSync(distSw)) {
+    return res.sendFile('sw.js', { root: CLIENT_DIST, dotfiles: 'allow' });
+  }
+  return res.sendFile('sw.js', { root: path.resolve(__dirname, 'client', 'public'), dotfiles: 'allow' });
 });
 app.get('/', (req, res) => {
   const indexHtml = fs.readFileSync(path.join(CLIENT_DIST, 'index.html'), 'utf8');
