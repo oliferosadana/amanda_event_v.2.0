@@ -1,6 +1,6 @@
 {
-  "name": "Amanda Brownies Marketing Event",
-  "short_name": "Amanda Event",
+  "name": "A6 Event",
+  "short_name": "A6 Event",
   "description": "Sistem Record & Laporan Aktivasi Sales Event Outlet Amanda Brownies",
   "id": "/",
   "start_url": "/",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FAF6EE",
-  "theme_color": "#161C08",
+  "theme_color": "#FAF6EE",
   "lang": "id-ID",
   "dir": "ltr",
   "categories": ["business", "productivity"],

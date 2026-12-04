@@ -1,5 +1,5 @@
 // Amanda Brownies Event PWA Service Worker
-const CACHE_NAME = 'amanda-event-v5';
+const CACHE_NAME = 'amanda-event-v6';
 const STATIC_PRECACHE = [
   '/manifest.webmanifest',
   '/manifest.json',
