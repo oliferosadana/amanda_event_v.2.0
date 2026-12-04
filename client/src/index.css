@@ -227,12 +227,12 @@ a { color: var(--blue); text-decoration: none; }
 
 /* PHONE HEADER */
 .p-head {
-  background: #161C08;
-  color: #fff;
+  background: #FAF6EE;
+  color: #231B14;
   padding: max(16px, env(safe-area-inset-top, 0px)) 16px 48px;
   border-radius: 0 0 20px 20px;
-  border-bottom: 1px solid rgba(216, 201, 168, 0.25);
-  box-shadow: 0 4px 18px rgba(35, 27, 20, 0.15);
+  border-bottom: 1px solid #D8C9A8;
+  box-shadow: 0 4px 16px rgba(35, 27, 20, 0.08);
 }
 .p-head-plain {
   background: #fff;
@@ -292,9 +292,9 @@ a { color: var(--blue); text-decoration: none; }
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: #FFFFFF;
+  border: 1px solid #D8C9A8;
+  color: #4F5B2A;
   font-size: 15px;
   position: relative;
   flex: none;
@@ -303,7 +303,7 @@ a { color: var(--blue); text-decoration: none; }
   transition: background 0.15s ease, transform 0.1s ease;
 }
 .iconbtn:active {
-  background: rgba(255, 255, 255, 0.25);
+  background: #EDE4D3;
   transform: scale(0.96);
 }
 .iconbtn em {

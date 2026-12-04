@@ -138,9 +138,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <img 
             src="/amanda_oval_logo.png" 
             alt="Amanda Brownies" 
-            style={{ height: '26px', width: 'auto', objectFit: 'contain' }} 
+            style={{ height: '24px', width: 'auto', objectFit: 'contain' }} 
           />
-          <span style={{ fontSize: '10.5px', color: '#D8C9A8', fontWeight: 600, letterSpacing: '0.02em', background: 'rgba(216, 201, 168, 0.15)', padding: '2px 8px', borderRadius: '999px', border: '1px solid rgba(216, 201, 168, 0.25)' }}>
+          <span style={{ fontSize: '10.5px', color: '#4F5B2A', fontWeight: 700, letterSpacing: '0.02em', background: '#EDE4D3', padding: '2px 8px', borderRadius: '999px', border: '1px solid #D8C9A8' }}>
             Sales &amp; Marketing
           </span>
         </div>

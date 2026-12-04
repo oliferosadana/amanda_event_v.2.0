@@ -71,12 +71,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       {/* BRAND LOGIN HEADER (AMANDA ARTISAN PALETTE) */}
       <div
         style={{
-          background: '#161C08',
-          color: '#fff',
+          background: '#FAF6EE',
+          color: '#231B14',
           padding: '28px 20px 24px',
           borderRadius: '0 0 24px 24px',
-          boxShadow: '0 6px 20px rgba(22, 28, 8, 0.25)',
-          borderBottom: '1px solid rgba(216, 201, 168, 0.3)',
+          boxShadow: '0 6px 18px rgba(35, 27, 20, 0.08)',
+          borderBottom: '1px solid #D8C9A8',
           position: 'relative'
         }}
       >
@@ -90,14 +90,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               top: '16px',
               left: '16px',
               color: '#231B14',
-              background: '#F5EFE3',
+              background: '#FFFFFF',
               border: '1px solid #D8C9A8',
               width: '32px',
               height: '32px',
               borderRadius: '8px',
               display: 'grid',
               placeItems: 'center',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
+              boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
             }}
           >
             <ChevronLeft size={18} strokeWidth={2.2} />
@@ -110,18 +110,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               src="/amanda_oval_logo.png"
               alt="Amanda Brownies"
               style={{
-                height: '68px',
+                height: '44px',
                 width: 'auto',
-                maxWidth: '190px',
-                objectFit: 'contain',
-                filter: 'drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35))'
+                maxWidth: '220px',
+                objectFit: 'contain'
               }}
             />
           </div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, letterSpacing: '-0.02em', color: '#F5EFE3' }}>
+          <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, letterSpacing: '-0.02em', color: '#231B14' }}>
             Amanda Brownies Kalimantan
           </h2>
-          <p style={{ margin: 0, fontSize: '12.5px', color: '#D8C9A8', opacity: 0.95 }}>
+          <p style={{ margin: 0, fontSize: '12.5px', color: '#625547', fontWeight: 600 }}>
             A6 Sales &amp; Marketing Portal
           </p>
           <div
@@ -130,17 +129,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               alignItems: 'center',
               gap: '6px',
               marginTop: '12px',
-              background: 'rgba(216, 201, 168, 0.18)',
-              border: '1px solid rgba(216, 201, 168, 0.35)',
+              background: '#EDE4D3',
+              border: '1px solid #D8C9A8',
               padding: '4px 14px',
               borderRadius: '999px',
               fontSize: '11px',
-              fontWeight: 600,
+              fontWeight: 700,
               letterSpacing: '0.02em',
-              color: '#F5EFE3'
+              color: '#4F5B2A'
             }}
           >
-            <ShieldCheck size={14} strokeWidth={2.2} color="#D19F39" />
+            <ShieldCheck size={14} strokeWidth={2.2} color="#4F5B2A" />
             Autentikasi Resmi Perusahaan
           </div>
         </div>

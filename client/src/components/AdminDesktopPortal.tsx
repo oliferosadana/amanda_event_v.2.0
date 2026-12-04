@@ -213,23 +213,23 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   return (
     <div className="w-full min-h-screen bg-[#F5EFE3] text-[#231B14] flex flex-col font-sans">
       {/* 1. TOPBAR ENTERPRISE ADMIN (RESPONSIVE) */}
-      <header className="sticky top-0 z-30 bg-[#161C08] border-b border-[#353E1B] text-white px-4 md:px-6 py-3 md:py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+      <header className="sticky top-0 z-30 bg-[#FAF6EE] border-b border-[#D8C9A8] text-[#231B14] px-4 md:px-6 py-3 md:py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-3 md:gap-4">
           <img
             src="/amanda_oval_logo.png"
             alt="Amanda Brownies"
-            className="h-9 md:h-10 w-auto object-contain shrink-0 drop-shadow-sm filter brightness-105"
+            className="h-7 md:h-8 w-auto object-contain shrink-0"
           />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-sm md:text-base font-bold tracking-tight text-[#FAF6EE] m-0">
+              <h1 className="text-sm md:text-base font-bold tracking-tight text-[#231B14] m-0">
                 Amanda Brownies — Corporate Sales &amp; Marketing Portal
               </h1>
-              <span className="bg-[#353E1B] text-[#D8C9A8] text-[10px] md:text-[11px] font-semibold px-2 py-0.5 rounded-full border border-[#B8892D]/40">
+              <span className="bg-[#4F5B2A] text-[#FAF6EE] text-[10px] md:text-[11px] font-semibold px-2 py-0.5 rounded-full">
                 Pusat
               </span>
             </div>
-            <p className="text-[11px] md:text-xs text-[#D8C9A8]/80 m-0 hidden sm:block">
+            <p className="text-[11px] md:text-xs text-[#625547] m-0 hidden sm:block">
               Dashboard Konsolidasi &amp; Pengawasan Seluruh Laporan Event Aktivasi Cabang
             </p>
           </div>
@@ -240,10 +240,10 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
           {/* Excel Export Button */}
           <button
             onClick={() => setExportModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 md:px-3.5 py-1.5 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 text-xs font-semibold shadow-sm transition-all"
+            className="flex items-center gap-1.5 px-3 md:px-3.5 py-1.5 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#353E1B] text-xs font-semibold shadow-sm transition-all"
             title="Buka Filter & Ekspor Spreadsheet (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-[#B8892D]" />
+            <FileSpreadsheet size={15} className="text-[#D8C9A8]" />
             <span className="hidden sm:inline">Ekspor Excel (.xlsx)</span>
             <span className="sm:hidden">Excel</span>
           </button>
@@ -251,23 +251,23 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
           {/* Refresh Button */}
           <button
             onClick={() => { onRefresh(); onToast('Data event diperbarui'); }}
-            className="p-2 rounded-lg bg-[#353E1B] hover:bg-[#4F5B2A] text-[#FAF6EE] border border-[#B8892D]/30 transition-all"
+            className="p-2 rounded-lg bg-white hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] transition-all"
             title="Sinkronisasi Data"
           >
             <RefreshCw size={15} />
           </button>
 
-          <div className="h-6 w-px bg-[#353E1B] mx-0.5"></div>
+          <div className="h-6 w-px bg-[#D8C9A8] mx-0.5"></div>
 
           {/* User profile & logout */}
           <div className="flex items-center gap-2 md:gap-2.5 pl-1">
             <div className="text-left hidden md:block">
-              <div className="text-xs font-semibold text-[#FAF6EE] leading-tight">{currentUser.name}</div>
-              <div className="text-[10px] text-[#D8C9A8]">Admin Marketing Pusat</div>
+              <div className="text-xs font-semibold text-[#231B14] leading-tight">{currentUser.name}</div>
+              <div className="text-[10px] text-[#625547]">Admin Marketing Pusat</div>
             </div>
             <button
               onClick={() => onNavigate('s-login')}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-[#D8C9A8] hover:text-[#FAF6EE] transition-all ml-0.5"
+              className="p-1.5 rounded-lg hover:bg-[#EDE4D3] text-[#625547] hover:text-[#231B14] transition-all ml-0.5"
               title="Keluar"
             >
               <LogOut size={16} />
