@@ -413,7 +413,10 @@ export async function fetchEvents(username: string, outletId?: string, includeAl
       const { data, error } = await query;
       if (!error && data) {
         return data.map(row => {
-          const r = row.realizations && row.realizations.length > 0 ? row.realizations[0] : null;
+          const r = Array.isArray(row.realizations)
+            ? (row.realizations[0] || null)
+            : (row.realizations || null);
+          const photos = Array.isArray(row.event_photos) ? row.event_photos : [];
           return {
             id: row.id,
             outletId: row.outlet_id,
@@ -439,7 +442,7 @@ export async function fetchEvents(username: string, outletId?: string, includeAl
               evaluasi: r.evaluasi || '',
               hasConstraint: r.has_constraint || false,
               isVerified: r.is_verified || false,
-              photos: (row.event_photos || []).map((p: any) => ({
+              photos: photos.map((p: any) => ({
                 caption: p.caption || '',
                 url: p.url
               }))
@@ -695,7 +698,9 @@ export async function updateEvent(
         return { success: false, message: error?.message || 'Gagal memperbarui aktivasi' };
       }
 
-      const r = data.realizations && data.realizations.length > 0 ? data.realizations[0] : null;
+      const r = Array.isArray(data.realizations)
+        ? (data.realizations[0] || null)
+        : (data.realizations || null);
       return {
         success: true,
         message: 'Aktivasi berhasil diperbarui',
@@ -796,7 +801,11 @@ export async function submitRealization(username: string, eventId: string, paylo
             caption: p.caption || '',
             url: p.url
           }));
-          await supabase.from('event_photos').insert(photoRecords);
+          const { error: photoErr } = await supabase.from('event_photos').insert(photoRecords);
+          if (photoErr) {
+            console.error('Supabase event_photos insert error:', photoErr);
+            return false;
+          }
         }
       }
 

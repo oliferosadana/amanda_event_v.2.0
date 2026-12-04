@@ -62,7 +62,7 @@ export const RealizationDetailScreen: React.FC<RealizationDetailScreenProps> = (
   return (
     <section className="screen active" id="s-detail-realisasi">
       <div className="p-head-plain">
-        <button className="back" onClick={() => onNavigate('s-realisasi')} title="Kembali">
+        <button className="back" onClick={() => onNavigate('s-history')} title="Kembali">
           <ChevronLeft size={18} strokeWidth={2.2} />
         </button>
         <h3>Report Realisasi Event</h3>
