@@ -6,6 +6,7 @@
 -- 1. EXTENSIONS
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+SET search_path TO public, extensions;
 
 -- 2. TABEL USERS & OUTLETS
 CREATE TABLE IF NOT EXISTS public.users (
@@ -127,6 +128,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, extensions
 AS $$
 BEGIN
   RETURN QUERY
