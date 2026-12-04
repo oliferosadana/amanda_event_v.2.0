@@ -27,12 +27,17 @@ export const getSupabaseClient = (): SupabaseClient | null => {
     return null;
   }
   if (!cachedClient) {
-    cachedClient = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true
-      }
-    });
+    try {
+      cachedClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      });
+    } catch (err) {
+      console.error('Failed to initialize Supabase client:', err);
+      return null;
+    }
   }
   return cachedClient;
 };
