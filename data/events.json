@@ -1,0 +1,52 @@
+[
+  {
+    "id": "BJM2612-001",
+    "outletId": "BJM",
+    "outletName": "Amanda Brownies Banjarmasin",
+    "createdBy": "banjarmasin",
+    "type": "POP UP STORE REGULER",
+    "title": "CREATIVE GENERATION YOSDA CUP DAY-2",
+    "location": "Plaza Balikpapan",
+    "date": "2026-12-04",
+    "time": "14.00 – Selesai",
+    "sdm": [
+      "Hendra"
+    ],
+    "targetQty": 100,
+    "targetRevenue": 1100000,
+    "notes": "—",
+    "status": "completed",
+    "realization": {
+      "completedAt": "2026-12-03T16:10:29.094Z",
+      "actualQty": 50,
+      "actualRevenue": 550000,
+      "sdm": [
+        "Hendra"
+      ],
+      "evaluasi": "Berhasil",
+      "hasConstraint": false,
+      "photos": [
+        {
+          "caption": "Foto Booth & Display Kegiatan",
+          "url": ""
+        },
+        {
+          "caption": "Foto Suasana & Keramaian Acara",
+          "url": ""
+        },
+        {
+          "caption": "Foto Antrean & Pembeli",
+          "url": ""
+        },
+        {
+          "caption": "Foto Struk Nota Kasir Fisik (Rp 550.000)",
+          "url": ""
+        }
+      ],
+      "isVerified": true
+    },
+    "createdAt": "2026-12-03T16:02:51.367Z",
+    "verifiedAt": "2026-12-03T16:03:30.470Z",
+    "verifiedBy": "Tim Marketing Pusat"
+  }
+]

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Sistem Kegiatan Sales Marketing — Aktivasi Outlet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0E7FE8; --blue-dark:#0B63B8; --blue-deep:#084E96; --blue-soft:#EAF4FE; --blue-mid:#D6EBFE;
+  --ink:#12263A; --muted:#5B7186; --line:#E2EAF2; --bg:#EEF2F7; --card:#fff; --page:#F7F9FC;
+  --green:#12B76A; --green-bg:#E6F8EF; --orange:#F79009; --orange-bg:#FEF3E2; --red:#F04438; --grey-bg:#EEF2F6;
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0E1620; --page:#0E1620; --card:#162231; --ink:#EAF2F9; --muted:#9AB0C3; --line:#24344A; --blue-soft:#132E4D; --grey-bg:#1B2C40; }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);line-height:1.55}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+a{color:var(--blue-dark)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+.top{max-width:760px}
+.top h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+.top h1 span{color:var(--blue)}
+.top p{color:var(--muted);font-size:16.5px;margin:0 0 16px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;font-weight:700;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.chip.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.layout{display:grid;grid-template-columns:400px 1fr;gap:36px;margin-top:32px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* ROLE SWITCH */
+.rolebar{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;gap:5px;margin-bottom:16px}
+.rolebar button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:800;font-size:13.5px;padding:10px 8px;color:var(--muted)}
+.rolebar button.on{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(14,127,232,.35)}
+.role-note{font-size:13px;color:var(--muted);background:var(--blue-soft);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+.role-note b{color:var(--ink)}
+
+/* PHONE */
+.phone-col{position:sticky;top:20px}
+@media(max-width:900px){.phone-col{position:static;margin:0 auto;width:100%;max-width:400px}}
+.phone{width:100%;max-width:380px;margin:0 auto;background:#0B1520;border-radius:44px;padding:11px;box-shadow:0 28px 60px rgba(8,40,80,.28),0 4px 14px rgba(0,0,0,.18)}
+.screen-wrap{background:#F4F7FB;border-radius:34px;overflow:hidden;height:760px;display:flex;flex-direction:column;position:relative;color:#12263A}
+.notch{height:26px;background:var(--blue);display:flex;justify-content:center;align-items:flex-start}
+.notch i{width:110px;height:18px;background:#0B1520;border-radius:0 0 12px 12px;display:block}
+.statusbar{background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;justify-content:space-between;padding:2px 18px 6px}
+.viewport{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.viewport::-webkit-scrollbar{display:none}
+.screen{display:none;padding-bottom:18px}
+.screen.active{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen.active{animation:none}}
+
+/* PHONE HEADER */
+.p-head{background:linear-gradient(180deg,#0E7FE8,#0E7FE8 78%,#2B93F0);color:#fff;padding:8px 18px 54px;border-radius:0 0 22px 22px}
+.p-head-plain{background:#fff;color:#12263A;padding:14px 18px 10px;border-bottom:1px solid #E6EEF5;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3}
+.p-head-plain h3{margin:0;font-size:16px;flex:1}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid #E2EAF2;background:#fff;font-size:18px;display:grid;place-items:center;flex:none}
+.userrow{display:flex;align-items:center;gap:11px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--blue-dark);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;border:2px solid rgba(255,255,255,.6)}
+.userrow b{font-size:15px;display:block;line-height:1.2}
+.userrow small{opacity:.9;font-size:12px}
+.iconbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:16px;position:relative;flex:none}
+.iconbtn em{position:absolute;top:7px;right:8px;width:8px;height:8px;background:#FFD028;border-radius:50%}
+
+/* SUMMARY CARD */
+.summary{margin:-38px 16px 0;background:#fff;border-radius:18px;box-shadow:0 10px 28px rgba(18,60,110,.14);padding:16px;position:relative;z-index:2}
+.summary .lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#7A90A6;text-transform:uppercase;display:flex;justify-content:space-between}
+.summary .lbl span:last-child{color:var(--blue);letter-spacing:0;text-transform:none}
+.big{font-size:23px;font-weight:800;margin:4px 0 2px}
+.big small{font-size:13px;color:#5B7186;font-weight:600}
+.bar{height:9px;background:#E8EFF6;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#12B76A,#32D583);border-radius:99px}
+.minirow{display:flex;gap:10px;margin-top:10px}
+.minirow div{flex:1;background:#F4F8FD;border-radius:12px;padding:9px 10px}
+.minirow b{font-size:14px;display:block}.minirow span{font-size:11px;color:#5B7186;font-weight:600}
+
+/* QUICK ACTIONS */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 16px 4px}
+.quick button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#223A52;padding:6px 2px}
+.qic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:21px;color:#fff;box-shadow:0 6px 14px rgba(14,127,232,.22)}
+.q1{background:#0E7FE8}.q2{background:#12B76A}.q3{background:#F79009}.q4{background:#7A5AF8}
+
+/* SECTIONS IN PHONE */
+.sec{padding:16px 16px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-head h4{margin:0;font-size:14.5px}
+.sec-head button{background:none;border:0;color:var(--blue);font-weight:800;font-size:12.5px;min-height:36px;padding:4px 6px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 12px rgba(18,60,110,.06);border:1px solid #EDF2F7;margin-bottom:10px;text-align:left;width:100%}
+button.card{font:inherit;color:inherit}
+.act-top{display:flex;gap:11px}
+.datebox{width:52px;flex:none;background:var(--blue-soft);color:var(--blue-dark);border-radius:13px;text-align:center;padding:7px 2px;height:fit-content}
+.datebox b{font-size:18px;display:block;line-height:1}.datebox span{font-size:10.5px;font-weight:800;letter-spacing:.05em}
+.act-top h5{margin:0 0 3px;font-size:13.5px;line-height:1.35}
+.act-top p{margin:0;font-size:12px;color:#5B7186}
+.badge{display:inline-flex;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px}
+.b-wait{background:#FEF3E2;color:#B54708}.b-done{background:#E6F8EF;color:#027A48}.b-plan{background:#EAF4FE;color:#0B63B8}.b-late{background:#FEF3F2;color:#B42318}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font-size:11.5px;font-weight:700;background:#F2F6FA;padding:6px 9px;border-radius:8px}
+.banner{margin:16px;background:linear-gradient(120deg,#084E96,#0E7FE8);color:#fff;border-radius:16px;padding:15px}
+.banner b{font-size:14px}.banner p{margin:4px 0 0;font-size:12px;opacity:.92}
+.gridmenu{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 12px 0}
+.gridmenu button{background:none;border:0;font-size:11px;font-weight:700;color:#223A52;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px}
+.gridmenu .gic{width:44px;height:44px;border-radius:14px;background:#EAF4FE;display:grid;place-items:center;font-size:19px}
+
+/* BOTTOM NAV */
+.bnav{height:70px;background:#fff;border-top:1px solid #E6EEF5;display:flex;position:relative;flex:none}
+.bnav button{flex:1;background:none;border:0;font-size:10.5px;font-weight:700;color:#8AA0B5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bnav button span{font-size:19px;line-height:1}
+.bnav button.on{color:var(--blue)}
+.fab{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:56px!important;height:56px;flex:none!important;border-radius:50%!important;background:var(--blue)!important;color:#fff!important;box-shadow:0 10px 22px rgba(14,127,232,.45);font-size:24px!important;border:4px solid #F4F7FB!important}
+
+/* DETAIL */
+.hero{margin:14px 16px 0;border-radius:16px;padding:16px;color:#fff;background:linear-gradient(125deg,#0B63B8,#0E7FE8)}
+.hero h4{margin:6px 0 4px;font-size:17px;line-height:1.3}.hero p{margin:0;font-size:12.5px;opacity:.92}
+.kv{background:#fff;margin:12px 16px 0;border-radius:16px;border:1px solid #EDF2F7;overflow:hidden}
+.kv h5{margin:0;padding:12px 14px 4px;font-size:11.5px;letter-spacing:.06em;color:#7A90A6;text-transform:uppercase}
+.kv .row{display:flex;gap:10px;padding:9px 14px;border-top:1px solid #F1F5F9;font-size:13px}
+.kv .row:first-of-type{border-top:0}
+.kv .row span{width:118px;flex:none;color:#5B7186;font-weight:600}
+.kv .row b{font-weight:700}
+.cta{margin:14px 16px 4px;width:calc(100% - 32px);background:var(--blue);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:14.5px;box-shadow:0 8px 18px rgba(14,127,232,.3)}
+.cta.green{background:#12B76A;box-shadow:0 8px 18px rgba(18,183,106,.3)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 16px 0}
+.photo{height:92px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:11px;font-weight:700;text-align:center;padding:8px;cursor:pointer}
+.photo span{font-size:22px}
+.ph1{background:linear-gradient(135deg,#F79009,#FDB022)}.ph2{background:linear-gradient(135deg,#0E7FE8,#56B6F7)}.ph3{background:linear-gradient(135deg,#12B76A,#32D583)}.ph4{background:linear-gradient(135deg,#667085,#98A2B3)}
+.timeline{margin:12px 16px 0;background:#fff;border-radius:16px;padding:14px;border:1px solid #EDF2F7}
+.tl{display:flex;gap:10px;font-size:12.5px;padding:5px 0}
+.tl i{width:20px;height:20px;border-radius:50%;background:#E6F8EF;color:#027A48;display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+.tl.off i{background:#EEF2F6;color:#98A2B3}.tl small{display:block;color:#5B7186}
+
+/* FORM */
+.form{padding:14px 16px}
+.field{margin-bottom:12px}
+.field label{font-size:12px;font-weight:800;display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid #DCE7F1;border-radius:12px;padding:12px;font:inherit;font-size:13.5px;background:#fff;min-height:46px;color:#12263A}
+.field textarea{min-height:74px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.success{display:none;margin:14px 16px;background:#E6F8EF;border:1px solid #ABEFC6;color:#05603A;border-radius:14px;padding:14px;font-size:13px;font-weight:700}
+.success.show{display:block}
+.filterrow{display:flex;gap:7px;padding:12px 16px 2px;overflow:hidden;flex-wrap:wrap}
+.filterrow button{border:1px solid #DCE7F1;background:#fff;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;color:#5B7186;min-height:38px}
+.filterrow button.on{background:#12263A;color:#fff;border-color:#12263A}
+.rank{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:7px 0}
+.rank b{width:96px;flex:none}.rank .bar{flex:1;margin:0}.rank span{width:64px;text-align:right;font-weight:800}
+
+/* SIDE PANEL */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+.panel h3{font-size:15px;margin:18px 0 8px}
+.panel p{color:var(--muted);font-size:14px;margin:0 0 10px}
+.flow{list-style:none;margin:6px 0 0;padding:0}
+.flow li{display:flex;gap:13px;padding:11px 0;border-top:1px solid var(--line)}
+.flow li:first-child{border-top:0}
+.num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.flow b{font-size:14px;display:block}.flow span{font-size:13px;color:var(--muted)}
+.screen-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:480px){.screen-btns{grid-template-columns:1fr}}
+.screen-btns button{text-align:left;background:var(--page);border:1px solid var(--line);border-radius:13px;padding:12px 13px;font-weight:700;font-size:13.5px;color:var(--ink)}
+.screen-btns button small{display:block;font-weight:500;color:var(--muted);margin-top:2px;font-size:12px}
+.screen-btns button:hover{border-color:var(--blue);color:var(--blue-dark)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{border-top:0;font-size:12px;color:var(--muted)}
+.yes{color:#027A48;font-weight:800}.no{color:#B42318;font-weight:800}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.spec{grid-template-columns:1fr}}
+.spec div{background:var(--page);border:1px solid var(--line);border-radius:13px;padding:13px}
+.spec b{font-size:13px;display:block}.spec span{font-size:12.5px;color:var(--muted)}
+.swatch{height:26px;border-radius:8px;margin-bottom:8px;background:var(--blue)}
+.swatch2{background:#12B76A}.swatch3{background:#12263A}
+.foot{font-size:12.5px;color:var(--muted);margin-top:8px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,16px);background:#12263A;color:#fff;font-size:12.5px;font-weight:700;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.listitem{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid #EDF2F7;border-radius:14px;padding:12px 14px;margin:0 16px 9px;width:calc(100% - 32px);text-align:left;font:inherit;color:inherit}
+.listitem .gic{width:42px;height:42px;border-radius:12px;background:#EAF4FE;display:grid;place-items:center;font-size:18px;flex:none}
+.listitem b{font-size:13.5px;display:block}.listitem span{font-size:12px;color:#5B7186}
+.listitem i{margin-left:auto;font-style:normal;color:#98A2B3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Sistem Kegiatan <span>Sales Marketing</span><br>untuk Aktivasi Outlet</h1>
+    <p>Aplikasi Android bergaya DANA — header biru, kartu ringkasan, 4 aksi cepat, dan navigasi bawah — dipakai untuk mencatat <b>rencana aktivasi</b> dan <b>report realisasi event</b> tiap outlet Amanda Brownies.</p>
+    <div class="chips"><span class="chip blue">● Konsep Mockup Interaktif &amp; Backend Aktif</span><span class="chip">Pengguna: PIC Outlet</span><span class="chip">Pengawas: Admin / Marketing</span><span class="chip">Data contoh: BPP11 &amp; TJG01</span></div>
+  </header>
+
+  <div class="layout">
+    <!-- PHONE -->
+    <div class="phone-col">
+      <div class="rolebar" role="group" aria-label="Pilih peran">
+        <button class="on" id="rolePic" onclick="setRole('pic')">👤 PIC Outlet</button>
+        <button id="roleAdmin" onclick="setRole('admin')">🛡️ Admin / Marketing</button>
+      </div>
+      <div class="role-note" id="roleNote"><b>Mode PIC Outlet — Balikpapan.</b> Hanya kegiatan outlet sendiri yang tampil. Kegiatan outlet lain tidak terlihat.</div>
+
+      <div class="phone"><div class="screen-wrap">
+        <div><div class="notch"><i></i></div><div class="statusbar"><span>18.47</span><span>4G&nbsp;&nbsp;▮▮▮▯&nbsp;&nbsp;🔋</span></div></div>
+        <div class="viewport" id="viewport">
+
+          <!-- ============ HOME PIC ============ -->
+          <section class="screen active" id="s-home">
+            <div class="p-head">
+              <div class="userrow"><div class="avatar" id="homeAvatar">N</div><div><small>Selamat sore,</small><b id="homeUserName">Nabila — PIC Outlet</b><small id="homeOutletName">📍 Amanda Brownies Balikpapan</small></div><button class="iconbtn" onclick="toast('3 notifikasi baru')" aria-label="Notifikasi">🔔<em></em></button></div>
+            </div>
+            <div class="summary">
+              <div class="lbl"><span>Ringkasan Aktivasi • Nov 2026</span><span onclick="go('s-rencana')" style="cursor:pointer">Lihat ›</span></div>
+              <div class="big" id="homeRevenueText">Rp 9.410.000 <small>/ target Rp 12.960.000</small></div>
+              <div class="bar"><i id="homeProgressBar" style="width:73%"></i></div>
+              <div style="font-size:12px;color:#5B7186;font-weight:600" id="homeTargetSubtext">Tercapai 73% • 145 dari 240 box terjual dari aktivasi</div>
+              <div class="minrow minirow"><div id="boxMonth"><b>8</b><span>Aktivasi bulan ini</span></div><div id="boxDone"><b>6</b><span>Sudah realisasi</span></div><div id="boxWait"><b>2</b><span>Menunggu jadwal</span></div></div>
+            </div>
+            <div class="quick">
+              <button onclick="go('s-buat')"><span class="qic q1">＋</span>Buat Rencana</button>
+              <button onclick="go('s-realisasi')"><span class="qic q2">✓</span>Realisasi</button>
+              <button onclick="go('s-rencana')"><span class="qic q3">📅</span>Jadwal</button>
+              <button onclick="go('s-detail-realisasi')"><span class="qic q4">📊</span>Laporan</button>
+            </div>
+            <div class="sec"><div class="sec-head"><h4>Menu Aktivasi</h4></div>
+              <div class="gridmenu" style="padding:0">
+                <button onclick="go('s-rencana')"><span class="gic">📋</span>Rencana</button>
+                <button onclick="go('s-realisasi')"><span class="gic">✅</span>Realisasi</button>
+                <button onclick="go('s-detail-realisasi')"><span class="gic">📸</span>Dokumentasi</button>
+                <button onclick="toast('Target outlet: 240 box / bulan')"><span class="gic">🎯</span>Target</button>
+                <button onclick="go('s-rencana')"><span class="gic">🗓️</span>Kalender</button>
+                <button onclick="toast('Tim outlet Balikpapan: Nabila, Fikri, Ayu, Rudi')"><span class="gic">👥</span>Tim Outlet</button>
+                <button onclick="go('s-realisasi')"><span class="gic">🕘</span>Riwayat</button>
+                <button onclick="go('s-profil')"><span class="gic">⚙️</span>Lainnya</button>
+              </div>
+            </div>
+            <div class="sec"><div class="sec-head"><h4>Aktivasi Terdekat</h4><button onclick="go('s-rencana')">Lihat Semua</button></div>
+              <button class="card" onclick="go('s-detail-rencana')">
+                <div class="act-top"><div class="datebox"><b>15</b><span>NOV</span></div><div><h5>CREATIVE GENERATION YOSDA CUP — DAY-2</h5><p>Pop Up Store • Plaza Balikpapan<br>Minggu, 15 Nov 2026 • 14.00 – Selesai</p></div></div>
+                <div class="meta"><span>🎯 Target 30 Box</span><span>💰 Rp 1.620.000</span><span class="badge b-wait">Menunggu Pelaksanaan</span></div>
+              </button>
+            </div>
+            <div class="sec"><div class="sec-head"><h4>Perlu Dibuat Realisasi</h4></div>
+              <button class="card" onclick="go('s-realisasi')" style="border:1.5px dashed #FDB022;background:#FFFBEB">
+                <div class="act-top"><div class="datebox" style="background:#FEF3E2;color:#B54708"><b>!</b><span>SEGERA</span></div><div><h5>Lengkapi report setelah kegiatan selesai</h5><p>Isi hasil penjualan, evaluasi / kendala, dan upload foto dokumentasi + nota.</p></div></div>
+              </button>
+            </div>
+            <div class="banner"><b>📸 Dokumentasi itu wajib</b><p>Setiap realisasi minimal 3 foto kegiatan dan 1 foto nota penjualan — supaya Admin / Marketing bisa memverifikasi dari pusat.</p></div>
+          </section>
+
+          <!-- ============ RENCANA LIST ============ -->
+          <section class="screen" id="s-rencana">
+            <div class="p-head-plain"><button class="back" onclick="go('s-home')">‹</button><h3>Rencana Aktivasi</h3><span class="badge b-plan" id="rencanaBadge">Outlet Balikpapan</span></div>
+            <div class="filterrow"><button class="on" onclick="chip(this)">Semua</button><button onclick="chip(this)">Akan Datang</button><button onclick="chip(this)">Selesai</button><button onclick="chip(this)">Draft</button></div>
+            <div class="sec" id="rencanaCardList">
+              <button class="card" onclick="go('s-detail-rencana')"><div class="act-top"><div class="datebox"><b>15</b><span>NOV</span></div><div><h5>BPP11 — CREATIVE GENERATION YOSDA CUP DAY-2</h5><p>Pop Up Store • Plaza Balikpapan • 14.00 – Selesai</p></div></div><div class="meta"><span>30 Box</span><span>Rp 1.620.000</span><span class="badge b-wait">Menunggu Pelaksanaan</span></div></button>
+              <button class="card" onclick="toast('Detail BPP12 — Pop Up Store Weekend')"><div class="act-top"><div class="datebox"><b>22</b><span>NOV</span></div><div><h5>BPP12 — Pop Up Store Weekend</h5><p>Pop Up Store • Plaza Balikpapan • 10.00 – 21.00</p></div></div><div class="meta"><span>40 Box</span><span>Rp 2.160.000</span><span class="badge b-plan">Rencana Terkirim</span></div></button>
+              <button class="card" onclick="go('s-detail-realisasi')"><div class="act-top"><div class="datebox" style="background:#E6F8EF;color:#027A48"><b>08</b><span>NOV</span></div><div><h5>BPP08 — Sampling &amp; Promo Outlet</h5><p>Event Outlet • Amanda Balikpapan • Sudah ada realisasi</p></div></div><div class="meta"><span>32 Box</span><span>Rp 1.728.000</span><span class="badge b-done">Selesai ✓</span></div></button>
+            </div>
+            <div style="padding:6px 16px"><button class="cta" onclick="go('s-buat')">＋ Buat Rencana Aktivasi Baru</button></div>
+          </section>
+
+          <!-- ============ DETAIL RENCANA BPP11 ============ -->
+          <section class="screen" id="s-detail-rencana">
+            <div class="p-head-plain"><button class="back" onclick="go('s-rencana')">‹</button><h3>Detail Rencana Aktivasi</h3><span class="badge b-wait">Rencana</span></div>
+            <div class="hero"><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">ID AKTIVASI • BPP11</span><h4>CREATIVE GENERATION YOSDA CUP — DAY-2</h4><p>Pop Up Store • Outlet BALIKPAPAN</p></div>
+            <div class="kv"><h5>Detail Aktivasi</h5>
+              <div class="row"><span>Jenis</span><b>Pop Up Store</b></div>
+              <div class="row"><span>Nama Kegiatan</span><b>CREATIVE GENERATION YOSDA CUP DAY-2</b></div>
+              <div class="row"><span>Lokasi</span><b>Plaza Balikpapan</b></div>
+            </div>
+            <div class="kv"><h5>Waktu Pelaksanaan</h5>
+              <div class="row"><span>Hari / Tanggal</span><b>Minggu, 15 November 2026</b></div>
+              <div class="row"><span>Jam</span><b>14.00 – Selesai</b></div>
+            </div>
+            <div class="kv"><h5>SDM Bertugas &amp; Target</h5>
+              <div class="row"><span>SDM Bertugas</span><b>1. Nabila</b></div>
+              <div class="row"><span>Target Qty</span><b>30 Box</b></div>
+              <div class="row"><span>Target Revenue</span><b style="color:#027A48">Rp 1.620.000,-</b></div>
+              <div class="row"><span>Keterangan</span><b>Stand pop up store Yosda Cup</b></div>
+            </div>
+            <div class="timeline"><h5 style="margin:0 0 8px;font-size:11.5px;letter-spacing:.06em;color:#7A90A6">STATUS KEGIATAN</h5>
+              <div class="tl"><i>✓</i><div><b>Rencana dibuat PIC Outlet</b><small>Format sama seperti pesan rencana aktivasi di grup</small></div></div>
+              <div class="tl"><i>✓</i><div><b>Rencana terkirim ke Admin / Marketing</b><small>Bisa dilihat pusat, outlet lain tidak bisa melihat</small></div></div>
+              <div class="tl off"><i>3</i><div><b>Pelaksanaan — 15 Nov, 14.00</b><small>Plaza Balikpapan</small></div></div>
+              <div class="tl off"><i>4</i><div><b>Buat report realisasi + dokumentasi</b><small>Setelah kegiatan selesai</small></div></div>
+            </div>
+            <button class="cta" onclick="go('s-buat')">Buat Realisasi dari Rencana Ini</button>
+          </section>
+
+          <!-- ============ BUAT RENCANA ============ -->
+          <section class="screen" id="s-buat">
+            <div class="p-head-plain"><button class="back" onclick="go('s-home')">‹</button><h3>Buat Rencana Aktivasi</h3></div>
+            <div class="success" id="formOk">✓ Rencana berhasil dibuat &amp; tersimpan ke database pusat. Rencana ini hanya terlihat oleh outlet kamu dan Admin Marketing Pusat.</div>
+            <form class="form" id="planForm" onsubmit="handleFormSubmit(event)">
+              <div class="frow"><div class="field"><label>ID Aktivasi (otomatis)</label><input id="formId" value="BPP13" readonly></div><div class="field"><label>Outlet</label><input id="formOutlet" value="BALIKPAPAN" readonly></div></div>
+              <div class="field"><label>Jenis Aktivasi</label><select id="formType"><option>Pop Up Store</option><option>Event Komunitas</option><option>Sampling / Promo</option><option>Bazaar</option><option>Sponsorship</option></select></div>
+              <div class="field"><label>Nama Kegiatan</label><input id="formTitle" placeholder="cth. CREATIVE GENERATION YOSDA CUP DAY-2" value="CREATIVE GENERATION YOSDA CUP DAY-2" required></div>
+              <div class="field"><label>Lokasi</label><input id="formLocation" value="Plaza Balikpapan" required></div>
+              <div class="frow"><div class="field"><label>Tanggal</label><input id="formDate" type="date" value="2026-11-15" required></div><div class="field"><label>Jam</label><input id="formTime" value="14.00 – Selesai" required></div></div>
+              <div class="field"><label>SDM Bertugas</label><input id="formSdm" value="Nabila" placeholder="Nama petugas, pisahkan dengan koma" required></div>
+              <div class="frow"><div class="field"><label>Target Qty (Box)</label><input id="formQty" type="number" value="30"></div><div class="field"><label>Target Revenue (Rp)</label><input id="formRev" value="1.620.000"></div></div>
+              <div class="field"><label>Keterangan</label><textarea id="formNotes" placeholder="Catatan tambahan bila ada…">—</textarea></div>
+              <button class="cta" style="margin:4px 0;width:100%" type="submit">Kirim Rencana Aktivasi</button>
+              <p style="font-size:11.5px;color:#5B7186;text-align:center">Rencana yang sama sebelumnya dikirim manual lewat chat — di sini tercatat rapi &amp; bisa dilacak statusnya.</p>
+            </form>
+          </section>
+
+          <!-- ============ REALISASI LIST ============ -->
+          <section class="screen" id="s-realisasi">
+            <div class="p-head-plain"><button class="back" onclick="go('s-home')">‹</button><h3>Report Realisasi</h3><span class="badge b-done">6 Selesai</span></div>
+            <div class="sec">
+              <button class="card" onclick="go('s-detail-realisasi')"><div class="act-top"><div class="datebox" style="background:#E6F8EF;color:#027A48"><b>15</b><span>NOV</span></div><div><h5>TJG01 — Lomba Fashion Show AKA Tanjung</h5><p>Contoh format realisasi • Pop Up Store • AKA Tanjung</p></div></div><div class="meta"><span>Terjual 30 Box</span><span style="color:#027A48">Rp 1.703.000</span><span class="badge b-done">Target 105% ✓</span></div></button>
+              <button class="card" onclick="toast('Report Gowes Ceria Samarinda — omset Rp 2.808.000')"><div class="act-top"><div class="datebox" style="background:#E6F8EF;color:#027A48"><b>15</b><span>NOV</span></div><div><h5>GOWES CERIA — Amanda Brownies Samarinda</h5><p>Event Komunitas • Taman Samarendah → Jl. Jend. Ahmad Yani, Samarinda</p></div></div><div class="meta"><span>Komunitas Gowes Sehat</span><span class="badge b-done">Selesai ✓</span></div></button>
+              <button class="card" onclick="go('s-detail-rencana')"><div class="act-top"><div class="datebox"><b>15</b><span>NOV</span></div><div><h5>BPP11 — YOSDA CUP DAY-2</h5><p>Belum ada realisasi — kegiatan belum dilaksanakan</p></div></div><div class="meta"><span class="badge b-wait">Menunggu Pelaksanaan</span></div></button>
+            </div>
+            <div class="banner" style="background:linear-gradient(120deg,#027A48,#12B76A)"><b>Isi realisasi = isi report di chat, tapi terstruktur</b><p>Hasil penjualan, evaluasi / kendala, foto kegiatan, dan foto nota — semua dalam satu form, tidak tercecer di chat.</p></div>
+          </section>
+
+          <!-- ============ DETAIL REALISASI TJG01 ============ -->
+          <section class="screen" id="s-detail-realisasi">
+            <div class="p-head-plain"><button class="back" onclick="go('s-realisasi')">‹</button><h3>Report Realisasi Event</h3><span class="badge b-done">✓ Selesai</span></div>
+            <div class="hero" style="background:linear-gradient(125deg,#027A48,#12B76A)"><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">ID AKTIVASI • TJG01 • OUTLET TANJUNG</span><h4>Lomba Fashion Show AKA Tanjung</h4><p>Pop Up Store • AKA Tanjung • Minggu, 15 Nov 2026 • 16.00 s/d 19.00</p></div>
+            <div class="kv"><h5>Hasil Penjualan</h5>
+              <div class="row"><span>Qty Terjual</span><b>30 Box</b></div>
+              <div class="row"><span>Revenue</span><b style="color:#027A48">Rp 1.703.000,-</b></div>
+              <div class="row"><span>SDM Bertugas</span><b>1. Zhahra</b></div>
+            </div>
+            <div class="kv"><h5>Evaluasi / Kendala</h5>
+              <div style="padding:4px 14px 13px;font-size:13px">Hujan di lokasi acara jadi tidak sampai selesai, acara selesai jam 21.00 WITA.</div>
+            </div>
+            <div class="sec" style="padding-top:14px"><div class="sec-head"><h4>📸 Dokumentasi Kegiatan</h4></div></div>
+            <div class="photos" style="margin-top:0">
+              <div class="photo ph1" onclick="toast('Foto Booth Pop Up Store AKA Tanjung')"><span>🎪</span>Foto Booth /<br>Pop Up Store</div>
+              <div class="photo ph2" onclick="toast('Foto Fashion Show AKA Tanjung')"><span>👗</span>Foto Fashion<br>Show</div>
+              <div class="photo ph3" onclick="toast('Foto Peserta & Pengunjung Lomba')"><span>👥</span>Foto Peserta &amp;<br>Pengunjung</div>
+              <div class="photo ph4" onclick="toast('Foto Nota & Struk Kasir Penjualan')"><span>🧾</span>Foto Nota<br>Penjualan</div>
+            </div>
+            <p style="font-size:11.5px;color:#5B7186;padding:10px 18px 0">Di mockup ini foto diwakili kartu visual. Foto asli diunggah dari galeri / kamera dan Admin dapat memverifikasinya.</p>
+            <button class="cta green" onclick="toast('Record TJG01 terlihat oleh Admin / Marketing')">✓ Realisasi Terverifikasi Sistem</button>
+          </section>
+
+          <!-- ============ ADMIN ============ -->
+          <section class="screen" id="s-admin">
+            <div class="p-head" style="background:linear-gradient(180deg,#084E96,#0B63B8)">
+              <div class="userrow"><div class="avatar" style="color:#084E96">M</div><div><small>Panel Admin / Marketing</small><b>Tim Marketing Pusat</b><small>🌐 Melihat semua outlet</small></div><a class="iconbtn" href="/api/export/excel" target="_blank" download aria-label="Export" title="Unduh Excel" style="display:grid;place-items:center;text-decoration:none">⬇️</a></div>
+            </div>
+            <div class="summary"><div class="lbl"><span>Semua Outlet • Nov 2026</span><span>12 Outlet Aktif</span></div>
+              <div class="big">42 Aktivasi <small>• Rp 68,4 jt revenue aktivasi</small></div>
+              <div class="minrow minirow"><div><b>31</b><span>Sudah realisasi</span></div><div><b>7</b><span>Akan datang</span></div><div><b>4</b><span>Belum lapor</span></div></div>
+            </div>
+            <div class="filterrow" id="adminFilterChips"><button class="on" onclick="chip(this); filterAdmin('all')">Semua Outlet</button><button onclick="chip(this); filterAdmin('Balikpapan')">Balikpapan</button><button onclick="chip(this); filterAdmin('Tanjung')">Tanjung</button><button onclick="chip(this); filterAdmin('Samarinda')">Samarinda</button></div>
+            <div class="sec"><div class="sec-head"><h4>Record Terbaru Lintas Outlet</h4></div>
+              <div id="adminCardList">
+                <button class="card" data-outlet="Balikpapan" onclick="go('s-detail-rencana')"><div class="act-top"><div class="datebox"><b>15</b><span>NOV</span></div><div><h5>BPP11 • BALIKPAPAN — YOSDA CUP DAY-2</h5><p>Rencana • Target Rp 1.620.000 • 30 Box</p></div></div><div class="meta"><span class="badge b-wait">Menunggu Pelaksanaan</span></div></button>
+                <button class="card" data-outlet="Tanjung" onclick="go('s-detail-realisasi')"><div class="act-top"><div class="datebox" style="background:#E6F8EF;color:#027A48"><b>15</b><span>NOV</span></div><div><h5>TJG01 • TANJUNG — Fashion Show AKA Tanjung</h5><p>Realisasi • Terjual 30 Box • Rp 1.703.000</p></div></div><div class="meta"><span class="badge b-done">Selesai ✓</span><span class="badge b-late">Ada Kendala: Hujan</span></div></button>
+                <button class="card" data-outlet="Samarinda" onclick="toast('Record Gowes Ceria Samarinda (Rp 2.808.000)')"><div class="act-top"><div class="datebox" style="background:#E6F8EF;color:#027A48"><b>15</b><span>NOV</span></div><div><h5>SMR • SAMARINDA — Gowes Ceria</h5><p>Report Kegiatan Marketing • Gowes Sehat Community</p></div></div><div class="meta"><span class="badge b-done">Selesai ✓</span></div></button>
+              </div>
+            </div>
+            <div class="sec"><div class="sec-head"><h4>Performa Outlet (Revenue Aktivasi)</h4></div>
+              <div class="card">
+                <div class="rank"><b>Balikpapan</b><div class="bar"><i style="width:82%"></i></div><span>Rp 9,41 jt</span></div>
+                <div class="rank"><b>Samarinda</b><div class="bar"><i style="width:68%"></i></div><span>Rp 7,80 jt</span></div>
+                <div class="rank"><b>Tanjung</b><div class="bar"><i style="width:54%"></i></div><span>Rp 6,15 jt</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ PROFIL ============ -->
+          <section class="screen" id="s-profil">
+            <div class="p-head"><div class="userrow"><div class="avatar" id="profAvatar">N</div><div><b style="font-size:16px" id="profName">Nabila</b><small style="display:block" id="profRole">PIC Outlet • Balikpapan</small></div></div></div>
+            <div class="summary" style="text-align:center"><div class="big" style="font-size:16px;margin:0" id="profOutlet">Amanda Brownies — Outlet Balikpapan</div><p style="font-size:12.5px;color:#5B7186;margin:6px 0 0" id="profDesc">Akun ini hanya bisa melihat &amp; mengelola kegiatan <b>Outlet Balikpapan</b>. Kegiatan Tanjung, Samarinda, dan outlet lain tidak ditampilkan.</p></div>
+            <div style="height:14px"></div>
+            <button class="listitem" onclick="toast('Profil outlet Balikpapan: Jl. Jend. Sudirman No. 45')"><span class="gic">🏪</span><span><b>Profil Outlet</b><span>Alamat, jam operasional, kontak</span></span><i>›</i></button>
+            <button class="listitem" onclick="toast('Daftar SDM: Nabila, Fikri, Ayu, Rudi')"><span class="gic">👥</span><span><b>Tim &amp; SDM Bertugas</b><span>Nama-nama untuk dipilih saat buat rencana</span></span><i>›</i></button>
+            <button class="listitem" onclick="setRole('admin')"><span class="gic">🛡️</span><span><b>Mode Admin / Marketing</b><span>Pratinjau tampilan pusat — lihat semua outlet</span></span><i>›</i></button>
+            <a class="listitem" href="/api/export/excel" target="_blank" download><span class="gic">📊</span><span><b>Unduh Rekap Excel (.xlsx)</b><span>Ekspor spreadsheet aktivasi &amp; realisasi</span></span><i>›</i></a>
+            <button class="listitem" onclick="toast('Sistem Aktivasi Sales Marketing V.2')"><span class="gic">❓</span><span><b>Bantuan</b><span>Panduan isi rencana &amp; realisasi</span></span><i>›</i></button>
+          </section>
+
+        </div>
+        <div class="toast" id="toast">Tersimpan</div>
+        <nav class="bnav">
+          <button class="on" data-nav="s-home" onclick="go('s-home')"><span>🏠</span>Beranda</button>
+          <button data-nav="s-rencana" onclick="go('s-rencana')"><span>📋</span>Aktivasi</button>
+          <button class="fab" onclick="go('s-buat')" aria-label="Buat rencana baru">＋</button>
+          <button style="margin-left:56px" data-nav="s-realisasi" onclick="go('s-realisasi')"><span>✅</span>Realisasi</button>
+          <button data-nav="s-profil" onclick="go('s-profil')"><span>👤</span>Saya</button>
+        </nav>
+      </div></div>
+      <p class="foot" style="text-align:center">Ketuk menu, tombol biru ＋, atau daftar layar di samping untuk berpindah layar.</p>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div>
+      <div class="panel">
+        <h2>Alur kerja sistemnya</h2>
+        <p>Menggantikan kirim rencana &amp; report lewat chat grup — semua tercatat per outlet, per ID Aktivasi, dan bisa dilacak statusnya.</p>
+        <ol class="flow">
+          <li><span class="num">1</span><div><b>PIC Outlet buat Rencana Aktivasi</b><span>Contoh BPP11: Pop Up Store YOSDA CUP Day-2 di Plaza Balikpapan, Minggu 15 Nov 2026 jam 14.00, SDM Nabila, target 30 box / Rp 1.620.000.</span></div></li>
+          <li><span class="num">2</span><div><b>Admin / Marketing menerima &amp; memantau rencana</b><span>Semua rencana lintas outlet masuk ke satu dashboard pusat.</span></div></li>
+          <li><span class="num">3</span><div><b>Kegiatan dilaksanakan di lokasi</b><span>Status berubah jadi “Menunggu Pelaksanaan” sampai hari-H selesai.</span></div></li>
+          <li><span class="num">4</span><div><b>PIC buat Report Realisasi</b><span>Contoh TJG01: terjual 30 box / Rp 1.703.000, evaluasi hujan di lokasi, plus foto dokumentasi &amp; nota penjualan.</span></div></li>
+          <li><span class="num">5</span><div><b>Admin mengevaluasi hasil per outlet</b><span>Bandingkan target vs realisasi, lihat kendala, dan nilai performa tiap outlet.</span></div></li>
+        </ol>
+      </div>
+
+      <div class="panel">
+        <h2>Jelajahi layar mockup</h2>
+        <p>Semua tombol di bawah menggerakkan HP di samping — sama seperti mengetuk langsung di dalam HP.</p>
+        <div class="screen-btns">
+          <button onclick="setRole('pic')">🏠 Beranda PIC Outlet<small>Ringkasan target, revenue &amp; aktivasi terdekat</small></button>
+          <button onclick="go('s-rencana')">📋 Daftar Rencana Aktivasi<small>Semua rencana milik outlet sendiri</small></button>
+          <button onclick="go('s-detail-rencana')">📌 Detail Rencana — BPP11<small>Isi persis format rencana aktivasi dari chat</small></button>
+          <button onclick="go('s-buat')">＋ Form Buat Rencana<small>ID otomatis, jenis, lokasi, SDM, target</small></button>
+          <button onclick="go('s-realisasi')">✅ Daftar Realisasi<small>Report yang sudah &amp; belum dibuat</small></button>
+          <button onclick="go('s-detail-realisasi')">📸 Detail Realisasi — TJG01<small>Hasil penjualan, evaluasi, dokumentasi</small></button>
+          <button onclick="setRole('admin')">🛡️ Dashboard Admin / Marketing<small>Semua outlet, ranking &amp; record terbaru</small></button>
+          <button onclick="go('s-profil')">👤 Profil &amp; Hak Akses<small>Penjelasan batas akses per outlet</small></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Aturan akses — siapa bisa melihat apa</h2>
+        <p>Ini inti sistemnya: data antar-outlet terpisah, pusat melihat semuanya.</p>
+        <table>
+          <tr><th>Kemampuan</th><th>PIC Outlet</th><th>Admin / Marketing</th></tr>
+          <tr><td>Buat rencana aktivasi outlet sendiri</td><td class="yes">✓ Bisa</td><td class="yes">✓ Bisa lihat</td></tr>
+          <tr><td>Buat report realisasi + dokumentasi</td><td class="yes">✓ Bisa</td><td class="yes">✓ Bisa lihat</td></tr>
+          <tr><td>Lihat kegiatan outlet sendiri</td><td class="yes">✓ Bisa</td><td class="yes">✓ Bisa</td></tr>
+          <tr><td>Lihat kegiatan outlet lain</td><td class="no">✕ Tidak bisa</td><td class="yes">✓ Bisa — semua outlet</td></tr>
+          <tr><td>Bandingkan performa antar-outlet</td><td class="no">✕ Tidak bisa</td><td class="yes">✓ Bisa</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Gaya desain — ciri khas ala DANA, identitas sendiri</h2>
+        <p>Struktur dan rasa tampilannya mengikuti pola yang kamu minta, tapi nama, merek, dan detailnya milik sistem ini sendiri — bukan DANA.</p>
+        <div class="spec">
+          <div><div class="swatch"></div><b>Biru Utama #0E7FE8</b><span>Header, tombol utama &amp; navigasi aktif. Digeser sedikit dari biru DANA.</span></div>
+          <div><div class="swatch swatch2"></div><b>Hijau Realisasi #12B76A</b><span>Status selesai, target tercapai &amp; revenue realisasi.</span></div>
+          <div><div class="swatch swatch3"></div><b>Struktur Layar</b><span>Kartu ringkasan melayang di atas header, 4 aksi cepat, tombol ＋ di tengah navigasi bawah.</span></div>
+        </div>
+        <h3>Contoh report naratif yang ikut dicatat</h3>
+        <p><b>Gowes Ceria Amanda Brownies — Samarinda:</b> Minggu, 15 November 2026, gowes dimulai dari Taman Samarendah, mengelilingi Kota Samarinda, dan berakhir di Amanda Brownies Jl. Jend. Ahmad Yani bersama Gowes Sehat Community. Di sistem ini, cerita seperti itu jadi isi report resmi — lengkap dengan foto-fotonya, bukan hanya pesan yang tenggelam di chat.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Ekspor Laporan Spreadsheet</h2>
+        <p>Unduh seluruh data aktivasi &amp; realisasi dalam format Microsoft Excel (.xlsx):</p>
+        <a class="cta green" href="/api/export/excel" target="_blank" download style="margin:10px 0;width:100%;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px">
+          📊 Unduh Rekap Excel (.xlsx)
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRole = 'pic';
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var el=document.getElementById(id); if(el) el.classList.add('active');
+  document.getElementById('viewport').scrollTop=0;
+  document.querySelectorAll('.bnav button[data-nav]').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-nav')===id || (id==='s-detail-rencana'&&b.getAttribute('data-nav')==='s-rencana') || (id==='s-detail-realisasi'&&b.getAttribute('data-nav')==='s-realisasi'))
+  });
+}
+
+function chip(btn){
+  var p=btn.parentElement;
+  p.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+}
+
+function setRole(r){
+  currentRole = r;
+  var pic=r==='pic';
+  document.getElementById('rolePic').classList.toggle('on',pic);
+  document.getElementById('roleAdmin').classList.toggle('on',!pic);
+  document.getElementById('roleNote').innerHTML = pic
+    ? '<b>Mode PIC Outlet — Balikpapan.</b> Hanya kegiatan outlet sendiri yang tampil. Kegiatan outlet lain tidak terlihat.'
+    : '<b>Mode Admin / Marketing — Pusat.</b> Bisa melihat record kegiatan <b>semua outlet</b>: Balikpapan, Tanjung, Samarinda, dan lainnya.';
+  
+  // Update Profile screen details
+  const profRole = document.getElementById('profRole');
+  const profDesc = document.getElementById('profDesc');
+  const profName = document.getElementById('profName');
+  const profAvatar = document.getElementById('profAvatar');
+  const profOutlet = document.getElementById('profOutlet');
+
+  if (pic) {
+    if (profRole) profRole.textContent = 'PIC Outlet • Balikpapan';
+    if (profName) profName.textContent = 'Nabila';
+    if (profAvatar) profAvatar.textContent = 'N';
+    if (profOutlet) profOutlet.textContent = 'Amanda Brownies — Outlet Balikpapan';
+    if (profDesc) profDesc.innerHTML = 'Akun ini hanya bisa melihat &amp; mengelola kegiatan <b>Outlet Balikpapan</b>. Kegiatan Tanjung, Samarinda, dan outlet lain tidak ditampilkan.';
+  } else {
+    if (profRole) profRole.textContent = 'Admin / Marketing Pusat';
+    if (profName) profName.textContent = 'Tim Marketing Pusat';
+    if (profAvatar) profAvatar.textContent = 'M';
+    if (profOutlet) profOutlet.textContent = 'Kantor Pusat / Marketing';
+    if (profDesc) profDesc.innerHTML = 'Akun ini dapat melihat, memantau, dan memverifikasi kegiatan <b>seluruh outlet</b> di Indonesia.';
+  }
+
+  go(pic?'s-home':'s-admin');
+}
+
+var tT;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(tT);
+  tT=setTimeout(function(){t.classList.remove('show')},2200);
+}
+
+function filterAdmin(outlet) {
+  const cards = document.querySelectorAll('#adminCardList .card');
+  cards.forEach(card => {
+    if (outlet === 'all' || card.getAttribute('data-outlet') === outlet) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+// Seamless Backend Connection
+async function handleFormSubmit(e) {
+  e.preventDefault();
+  const title = document.getElementById('formTitle').value;
+  const location = document.getElementById('formLocation').value;
+  const date = document.getElementById('formDate').value;
+  const time = document.getElementById('formTime').value;
+  const sdm = document.getElementById('formSdm').value;
+  const type = document.getElementById('formType').value;
+  const qty = parseInt(document.getElementById('formQty').value, 10) || 30;
+  const rev = parseInt(document.getElementById('formRev').value.replace(/[^0-9]/g, ''), 10) || 1620000;
+  const notes = document.getElementById('formNotes').value;
+  const id = document.getElementById('formId').value;
+
+  try {
+    const res = await fetch('/api/events', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user': 'balikpapan'
+      },
+      body: JSON.stringify({
+        id,
+        title,
+        location,
+        date,
+        time,
+        sdm,
+        type,
+        targetQty: qty,
+        targetRevenue: rev,
+        notes
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      // Add card to s-rencana
+      const d = new Date(date);
+      const months = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = months[d.getMonth()] || 'NOV';
+
+      const newCardHtml = `
+        <button class="card" onclick="toast('Detail ${id}')">
+          <div class="act-top">
+            <div class="datebox"><b>${day}</b><span>${month}</span></div>
+            <div>
+              <h5>${id} — ${title}</h5>
+              <p>${type} • ${location} • ${time}</p>
+            </div>
+          </div>
+          <div class="meta">
+            <span>${qty} Box</span>
+            <span>Rp ${rev.toLocaleString('id-ID')}</span>
+            <span class="badge b-wait">Menunggu Pelaksanaan</span>
+          </div>
+        </button>
+      `;
+      const rencanaList = document.getElementById('rencanaCardList');
+      if (rencanaList) {
+        rencanaList.insertAdjacentHTML('afterbegin', newCardHtml);
+      }
+    }
+  } catch (err) {
+    console.error('Fetch error:', err);
+  }
+
+  document.getElementById('formOk').classList.add('show');
+  toast('Rencana tersimpan & terkirim ke pusat');
+}
+</script>
+</body>
+</html>

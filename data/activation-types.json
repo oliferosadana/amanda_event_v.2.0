@@ -1,0 +1,49 @@
+[
+  {
+    "id": "pop-up-store-reguler",
+    "name": "POP UP STORE REGULER",
+    "description": "Penjualan booth reguler/stand tetap di pusat perbelanjaan, mall, minimarket, atau titik keramaian harian.",
+    "icon": "Store",
+    "color": "#0066CC",
+    "isActive": true,
+    "createdAt": "2026-11-01T00:00:00.000Z",
+    "updatedAt": "2026-11-28T01:41:45.327Z"
+  },
+  {
+    "id": "mobile-store",
+    "name": "MOBILE STORE",
+    "description": "Penjualan keliling dinamis menggunakan kendaraan/motor box di area perumahan, car free day, perkantoran, dan titik kumpul warga.",
+    "icon": "ShoppingBag",
+    "color": "#059669",
+    "isActive": true,
+    "createdAt": "2026-11-01T00:00:00.000Z",
+    "updatedAt": "2026-11-28T01:42:49.849Z"
+  },
+  {
+    "id": "pop-up-store-concert",
+    "name": "POP UP STORE CONCERT",
+    "description": "Booth penjualan spesial pada event konser musik, festival seni hiburan, expo pameran besar, dan pertunjukan panggung.",
+    "icon": "Music",
+    "color": "#7C3AED",
+    "isActive": true,
+    "createdAt": "2026-11-01T00:00:00.000Z"
+  },
+  {
+    "id": "goes-to-school-periode-1",
+    "name": "GOES TO SCHOOL PERIODE 1",
+    "description": "Aktivasi edukasi, sponsorship, dan bazar produk di sekolah/kampus pada program semester ganjil (Periode 1).",
+    "icon": "Flag",
+    "color": "#D97706",
+    "isActive": true,
+    "createdAt": "2026-11-01T00:00:00.000Z"
+  },
+  {
+    "id": "goes-to-school-periode-2",
+    "name": "GOES TO SCHOOL PERIODE 2",
+    "description": "Aktivasi edukasi, sponsorship, dan bazar produk di sekolah/kampus pada program semester genap/kelulusan (Periode 2).",
+    "icon": "Award",
+    "color": "#DC2626",
+    "isActive": true,
+    "createdAt": "2026-11-01T00:00:00.000Z"
+  }
+]

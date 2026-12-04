@@ -1,0 +1,28 @@
+{
+  "name": "marketing-sistem-v2",
+  "version": "2.0.0",
+  "description": "Sistem Perencanaan & Pelaporan Aktivasi Penjualan Event Outlet Amanda Brownies",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "client": "npm --prefix client run dev"
+  },
+  "keywords": [
+    "marketing",
+    "sales-activation",
+    "outlet",
+    "amanda-brownies",
+    "react",
+    "vite"
+  ],
+  "author": "IT KALIMANTAN",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  }
+}

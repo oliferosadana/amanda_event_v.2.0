@@ -1,0 +1,668 @@
+[
+  {
+    "username": "admin",
+    "password": "admin123",
+    "name": "Tim Marketing Pusat",
+    "role": "admin",
+    "outletId": null,
+    "outletName": "Kantor Pusat / Marketing",
+    "avatar": "M",
+    "sdmList": [
+      "Tim Marketing Pusat"
+    ]
+  },
+  {
+    "username": "balikpapan",
+    "password": "bpp123",
+    "name": "Nabila",
+    "role": "pic",
+    "outletId": "BPP",
+    "outletName": "Amanda Brownies Balikpapan",
+    "avatar": "N",
+    "targetMonthlyBox": 0,
+    "targetMonthlyRevenue": 0,
+    "sdmList": [
+      "Nabila",
+      "Fikri",
+      "Ayu",
+      "Rudi"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "username": "tanjung",
+    "password": "tjg123",
+    "name": "Zhahra",
+    "role": "pic",
+    "outletId": "TJG",
+    "outletName": "Amanda Brownies Tanjung",
+    "avatar": "Z",
+    "targetMonthlyBox": 0,
+    "targetMonthlyRevenue": 0,
+    "sdmList": [
+      "Zhahra",
+      "Rahmat",
+      "Dina"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "username": "samarinda",
+    "password": "smd123",
+    "name": "Dimas",
+    "role": "pic",
+    "outletId": "SMR",
+    "outletName": "Amanda Brownies Samarinda",
+    "avatar": "D",
+    "targetMonthlyBox": 0,
+    "targetMonthlyRevenue": 0,
+    "sdmList": [
+      "Dimas",
+      "Rian",
+      "Siti"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "username": "bontang",
+    "password": "btg123",
+    "name": "Fajar",
+    "role": "pic",
+    "outletId": "BTG",
+    "outletName": "Amanda Brownies Bontang",
+    "avatar": "F",
+    "targetMonthlyBox": 0,
+    "targetMonthlyRevenue": 0,
+    "sdmList": [
+      "Fajar",
+      "Dewi",
+      "Budi"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "username": "banjarbaru",
+    "password": "bjb123",
+    "name": "Indra",
+    "role": "pic",
+    "outletId": "BJB",
+    "outletName": "Amanda Brownies Banjarbaru",
+    "avatar": "I",
+    "targetMonthlyBox": 0,
+    "targetMonthlyRevenue": 0,
+    "sdmList": [
+      "Indra",
+      "Maya",
+      "Reza"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "username": "banjarmasin",
+    "password": "bjm123",
+    "name": "Hendra",
+    "role": "pic",
+    "outletId": "BJM",
+    "outletName": "Amanda Brownies Banjarmasin",
+    "avatar": "H",
+    "targetMonthlyBox": 100,
+    "targetMonthlyRevenue": 1000000,
+    "sdmList": [
+      "Hendra",
+      "Nurul"
+    ],
+    "yearlyTargets": {
+      "2026": {
+        "year": 2026,
+        "s1": {
+          "semester": 1,
+          "name": "Semester 1 (Jan – Jun)",
+          "targetRevenue": 0,
+          "targetBox": 0,
+          "months": [
+            {
+              "month": 1,
+              "monthName": "Januari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 2,
+              "monthName": "Februari",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 3,
+              "monthName": "Maret",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 4,
+              "monthName": "April",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 5,
+              "monthName": "Mei",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 6,
+              "monthName": "Juni",
+              "targetRevenue": 0,
+              "targetBox": 0
+            }
+          ]
+        },
+        "s2": {
+          "semester": 2,
+          "name": "Semester 2 (Jul – Des)",
+          "targetRevenue": 1000000,
+          "targetBox": 100,
+          "months": [
+            {
+              "month": 7,
+              "monthName": "Juli",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 8,
+              "monthName": "Agustus",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 9,
+              "monthName": "September",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 10,
+              "monthName": "Oktober",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 11,
+              "monthName": "November",
+              "targetRevenue": 0,
+              "targetBox": 0
+            },
+            {
+              "month": 12,
+              "monthName": "Desember",
+              "targetRevenue": 1000000,
+              "targetBox": 100
+            }
+          ]
+        }
+      }
+    }
+  }
+]
