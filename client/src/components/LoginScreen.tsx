@@ -315,7 +315,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           >
             <Lock size={15} color="#B8892D" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <b style={{ color: '#231B14' }}>Akses Terbatas:</b> Portal ini dikhususkan bagi PIC Outlet Cabang resmi &amp; Tim Marketing Pusat PT Amanda Brownies. Seluruh aktivitas terekam dalam log sistem.
+              <b style={{ color: '#231B14' }}>Akses Terbatas:</b> Portal ini dikhususkan bagi PIC Outlet Cabang resmi &amp; Tim Marketing CV Boga Jaya. Seluruh aktivitas terekam dalam log sistem.
             </div>
           </div>
 
