@@ -111,10 +111,10 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({
             )}
           </i>
           <div>
-            <b>2. Verifikasi Admin Pusat</b>
+            <b>2. Verifikasi Admin Area</b>
             <small>
               {currentEvent.status === 'planned' 
-                ? 'Menunggu verifikasi admin pusat (Badge: Belum Verifikasi)' 
+                ? 'Menunggu verifikasi admin area (Badge: Belum Verifikasi)' 
                 : 'Telah disetujui & diverifikasi oleh admin (Badge: Terverifikasi)'}
             </small>
           </div>
@@ -154,7 +154,7 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({
           )}
           <div style={{ padding: '12px', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', fontSize: '11.5px', color: '#92400E', display: 'flex', gap: '8px', alignItems: 'center' }}>
             <Clock size={16} style={{ flexShrink: 0 }} />
-            <span>Rencana aktivasi ini masih berstatus <b>Belum Verifikasi</b> (masih bisa diedit). Setelah diverifikasi Admin Pusat, rencana tidak dapat diubah lagi oleh outlet dan akan masuk ke menu <b>Realisasi</b>.</span>
+            <span>Rencana aktivasi ini masih berstatus <b>Belum Verifikasi</b> (masih bisa diedit). Setelah diverifikasi Admin Area, rencana tidak dapat diubah lagi oleh outlet dan akan masuk ke menu <b>Realisasi</b>.</span>
           </div>
         </div>
       ) : currentEvent.status === 'verified' ? (

@@ -163,7 +163,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
       name: formData.name,
       role: formData.role,
       outletId: formData.role === 'admin' ? null : formData.outletId.toUpperCase(),
-      outletName: formData.role === 'admin' ? 'Kantor Pusat / Marketing' : formData.outletName,
+      outletName: formData.role === 'admin' ? 'Kantor Area / Marketing' : formData.outletName,
       targetMonthlyBox: Number(formData.targetMonthlyBox) || 200,
       targetMonthlyRevenue: revNum,
       sdmList: sdmArray.length > 0 ? sdmArray : [formData.name]
@@ -319,7 +319,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
             >
               <option value="all">Semua Role ({users.length})</option>
               <option value="pic">PIC Outlet ({stats.totalOutlets})</option>
-              <option value="admin">Admin Pusat</option>
+              <option value="admin">Admin Area</option>
             </select>
           </div>
         </div>
@@ -355,7 +355,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
                         <span className={`inline-block text-[10px] font-bold px-1.5 py-0.2 rounded mt-0.5 border ${
                           isAdmin ? 'bg-[#FAF6EE] text-[#4F5B2A] border-[#D8C9A8]' : 'bg-[#F4ECDF] text-[#353E1B] border-[#D8C9A8]'
                         }`}>
-                          {isAdmin ? 'Admin Pusat' : 'PIC Outlet'}
+                          {isAdmin ? 'Admin Area' : 'PIC Outlet'}
                         </span>
                       </td>
 
@@ -530,7 +530,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
                     className="w-full p-2.5 rounded-lg border border-[#D8C9A8] bg-[#FAF6EE] text-[#231B14] font-semibold outline-none cursor-pointer focus:border-[#4F5B2A]"
                   >
                     <option value="pic">PIC Outlet (Isolasi Cabang)</option>
-                    <option value="admin">Admin Pusat (Akses Penuh)</option>
+                    <option value="admin">Admin Area (Akses Penuh)</option>
                   </select>
                 </div>
               </div>

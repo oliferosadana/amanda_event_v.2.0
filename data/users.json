@@ -2,13 +2,13 @@
   {
     "username": "admin",
     "password": "admin123",
-    "name": "Tim Marketing Pusat",
+    "name": "Tim Marketing Area",
     "role": "admin",
     "outletId": null,
-    "outletName": "Kantor Pusat / Marketing",
+    "outletName": "Kantor Area / Marketing",
     "avatar": "M",
     "sdmList": [
-      "Tim Marketing Pusat"
+      "Tim Marketing Area"
     ]
   },
   {

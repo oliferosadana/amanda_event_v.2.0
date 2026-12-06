@@ -101,7 +101,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
       onToast(
         isEditMode
           ? `Rencana ${autoId} berhasil diperbarui`
-          : `Rencana ${autoId} tersimpan & terkirim ke pusat`
+          : `Rencana ${autoId} tersimpan & terkirim ke area`
       );
       setTimeout(() => {
         if (isEditMode) {
@@ -132,7 +132,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
           <span>
             {isEditMode
               ? <>Perubahan rencana <b>{autoId}</b> berhasil disimpan.</>
-              : <>Rencana berhasil dibuat dengan ID <b>{autoId}</b> &amp; tersimpan di pusat.</>}
+              : <>Rencana berhasil dibuat dengan ID <b>{autoId}</b> &amp; tersimpan di area.</>}
           </span>
         </div>
       </div>

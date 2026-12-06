@@ -70,7 +70,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <small style={{ display: 'block', opacity: 0.9 }}>
               {isPic
                 ? `PIC Outlet${currentUser.outletId ? ` (${currentUser.outletId})` : ''} • ${currentUser.outletName.replace('Amanda Brownies ', '')}`
-                : 'Admin / Marketing Pusat'}
+                : 'Admin / Marketing Area'}
             </small>
           </div>
         </div>
@@ -84,7 +84,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isPic ? (
             <>Akun aktif untuk pengelolaan aktivasi &amp; realisasi <b>{currentUser.outletName}</b>.</>
           ) : (
-            <>Akun aktif <b>Admin Marketing Pusat</b> untuk pengawasan seluruh cabang outlet.</>
+            <>Akun aktif <b>Admin Marketing Area</b> untuk pengawasan seluruh cabang outlet.</>
           )}
         </p>
       </div>

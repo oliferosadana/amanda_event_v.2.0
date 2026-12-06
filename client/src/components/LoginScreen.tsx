@@ -161,7 +161,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               Masuk ke Akun Anda
             </h3>
             <p style={{ margin: 0, fontSize: '12px', color: '#625547' }}>
-              Silakan masukkan kredensial akun outlet atau admin pusat
+              Silakan masukkan kredensial akun outlet atau admin area
             </p>
           </div>
 

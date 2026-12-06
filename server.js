@@ -181,7 +181,7 @@ app.get('/api/users', (req, res) => {
 app.post('/api/users', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat menambah user' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat menambah user' });
   }
 
   const { username, password, name, role, outletId, outletName, targetMonthlyBox, targetMonthlyRevenue, sdmList, yearlyTargets } = req.body;
@@ -202,7 +202,7 @@ app.post('/api/users', (req, res) => {
     name: name.trim(),
     role: role || 'pic',
     outletId: role === 'admin' ? null : (outletId || 'OUT').toUpperCase().trim(),
-    outletName: role === 'admin' ? 'Kantor Pusat / Marketing' : (outletName || `Amanda Brownies ${name}`).trim(),
+    outletName: role === 'admin' ? 'Kantor Area / Marketing' : (outletName || `Amanda Brownies ${name}`).trim(),
     avatar: name.trim().charAt(0).toUpperCase() || 'O',
     targetMonthlyBox: Number(targetMonthlyBox) || 200,
     targetMonthlyRevenue: Number(targetMonthlyRevenue) || ((Number(targetMonthlyBox) || 200) * 54000),
@@ -221,7 +221,7 @@ app.post('/api/users', (req, res) => {
 app.put('/api/users/:username', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat mengedit user' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat mengedit user' });
   }
 
   const targetUsername = req.params.username.toLowerCase();
@@ -257,12 +257,12 @@ app.put('/api/users/:username', (req, res) => {
 app.delete('/api/users/:username', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat menghapus user' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat menghapus user' });
   }
 
   const targetUsername = req.params.username.toLowerCase();
   if (targetUsername === 'admin') {
-    return res.status(400).json({ success: false, message: 'User Admin Pusat tidak dapat dihapus' });
+    return res.status(400).json({ success: false, message: 'User Admin Area tidak dapat dihapus' });
   }
 
   let users = getUsers();
@@ -301,7 +301,7 @@ app.get('/api/activation-types', (req, res) => {
 app.post('/api/activation-types', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat menambah jenis aktivasi' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat menambah jenis aktivasi' });
   }
 
   const { name, description, icon, color, targetBoxRecommendation, targetRevenueRecommendation, isActive } = req.body;
@@ -342,7 +342,7 @@ app.post('/api/activation-types', (req, res) => {
 app.put('/api/activation-types/:id', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat mengedit jenis aktivasi' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat mengedit jenis aktivasi' });
   }
 
   const targetId = req.params.id;
@@ -403,7 +403,7 @@ app.put('/api/activation-types/:id', (req, res) => {
 app.delete('/api/activation-types/:id', (req, res) => {
   const currentUser = req.user;
   if (currentUser.role !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin Pusat yang dapat menghapus jenis aktivasi' });
+    return res.status(403).json({ success: false, message: 'Hanya Admin Area yang dapat menghapus jenis aktivasi' });
   }
 
   const targetId = req.params.id;
@@ -510,7 +510,7 @@ app.post('/api/events', (req, res) => {
   if (user.role === 'admin') {
     return res.status(403).json({
       success: false,
-      message: 'Akses ditolak: Akun Admin Pusat bertugas untuk pengawasan & verifikasi. Penambahan rencana kegiatan hanya dapat dilakukan oleh akun outlet cabang.'
+      message: 'Akses ditolak: Akun Admin Area bertugas untuk pengawasan & verifikasi. Penambahan rencana kegiatan hanya dapat dilakukan oleh akun outlet cabang.'
     });
   }
 
@@ -644,7 +644,7 @@ app.put('/api/events/:id', (req, res) => {
     if (event.status !== 'planned') {
       return res.status(403).json({
         success: false,
-        message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Pusat untuk perubahan.'
+        message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Area untuk perubahan.'
       });
     }
   }
@@ -746,7 +746,7 @@ app.post('/api/events/:id/verify', (req, res) => {
 
   event.status = 'verified';
   event.verifiedAt = new Date().toISOString();
-  event.verifiedBy = user.name || user.username || 'Admin Pusat';
+  event.verifiedBy = user.name || user.username || 'Admin Area';
   saveEvents(events);
 
   res.json({ success: true, message: 'Aktivasi berhasil diverifikasi dan diteruskan ke outlet', event });
@@ -983,7 +983,7 @@ app.get('/api/export/excel', (req, res) => {
     'Realisasi Qty (Box)': e.realization ? e.realization.actualQty : '-',
     'Realisasi Revenue (Rp)': e.realization ? e.realization.actualRevenue : '-',
     'Pencapaian (%)': e.realization && e.targetRevenue > 0 ? Math.round((e.realization.actualRevenue / e.targetRevenue) * 100) + '%' : '-',
-    'Status Kegiatan': e.status === 'verified' ? 'Terverifikasi Pusat' : (e.status === 'completed' ? 'Sudah Realisasi' : 'Menunggu Pelaksanaan'),
+    'Status Kegiatan': e.status === 'verified' ? 'Terverifikasi Area' : (e.status === 'completed' ? 'Sudah Realisasi' : 'Menunggu Pelaksanaan'),
     'Ada Kendala Cuaca/Lapangan': e.realization && e.realization.hasConstraint ? 'Ya, Ada Kendala' : 'Tidak',
     'Catatan Evaluasi / Kendala': e.realization ? e.realization.evaluasi : (e.notes || 'Belum dilaksanakan'),
     'Bukti 4 Foto Terlampir': e.realization ? 'Lengkap (4 Foto)' : 'Belum Ada'

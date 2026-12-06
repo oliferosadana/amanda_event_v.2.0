@@ -211,7 +211,7 @@ CREATE POLICY "Public Event Photos Delete" ON storage.objects FOR DELETE USING (
 -- Master Akun Pengguna (Target awal 0, diatur oleh Admin melalui menu Target 2 Semester)
 INSERT INTO public.users (username, password_hash, name, role, outlet_id, outlet_name, avatar, target_monthly_box, target_monthly_revenue, yearly_targets, sdm_list)
 VALUES
-  ('admin', crypt('admin123', gen_salt('bf')), 'Tim Marketing Pusat', 'admin', null, 'Kantor Pusat / Marketing', 'M', 0, 0, '{}'::jsonb, ARRAY['Tim Marketing Pusat']),
+  ('admin', crypt('admin123', gen_salt('bf')), 'Tim Marketing Area', 'admin', null, 'Kantor Area / Marketing', 'M', 0, 0, '{}'::jsonb, ARRAY['Tim Marketing Area']),
   ('balikpapan', crypt('bpp123', gen_salt('bf')), 'Nabila', 'pic', 'BPP', 'Amanda Brownies Balikpapan', 'N', 0, 0, '{}'::jsonb, ARRAY['Nabila', 'Fikri', 'Ayu', 'Rudi']),
   ('tanjung', crypt('tjg123', gen_salt('bf')), 'Zhahra', 'pic', 'TJG', 'Amanda Brownies Tanjung', 'Z', 0, 0, '{}'::jsonb, ARRAY['Zhahra', 'Rahmat', 'Dina']),
   ('samarinda', crypt('smd123', gen_salt('bf')), 'Dimas', 'pic', 'SMR', 'Amanda Brownies Samarinda', 'D', 0, 0, '{}'::jsonb, ARRAY['Dimas', 'Rian', 'Siti']),

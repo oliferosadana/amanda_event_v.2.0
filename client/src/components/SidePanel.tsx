@@ -25,7 +25,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({ onNavigate, onSetRole }) =
             <span className="num">2</span>
             <div>
               <b>Admin / Marketing menerima &amp; memantau rencana</b>
-              <span>Semua rencana lintas outlet masuk ke satu dashboard pusat.</span>
+              <span>Semua rencana lintas outlet masuk ke satu dashboard area.</span>
             </div>
           </li>
           <li>
@@ -87,7 +87,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({ onNavigate, onSetRole }) =
       {/* PANEL 3: ACCESS RULES */}
       <div className="panel">
         <h2>Aturan akses — siapa bisa melihat apa</h2>
-        <p>Ini inti sistemnya: data antar-outlet terpisah, pusat melihat semuanya.</p>
+        <p>Ini inti sistemnya: data antar-outlet terpisah, area melihat semuanya.</p>
         <table>
           <thead>
             <tr>

@@ -248,7 +248,7 @@ export async function createUser(adminUsername: string, payload: any): Promise<{
         name: payload.name,
         role: payload.role || 'pic',
         outlet_id: payload.role === 'admin' ? null : (payload.outletId || 'OUT').toUpperCase().trim(),
-        outlet_name: payload.role === 'admin' ? 'Kantor Pusat / Marketing' : (payload.outletName || `Amanda Brownies ${payload.name}`).trim(),
+        outlet_name: payload.role === 'admin' ? 'Kantor Area / Marketing' : (payload.outletName || `Amanda Brownies ${payload.name}`).trim(),
         avatar: payload.name.charAt(0).toUpperCase() || 'O',
         target_monthly_box: Number(payload.targetMonthlyBox) || 0,
         target_monthly_revenue: Number(payload.targetMonthlyRevenue) || ((Number(payload.targetMonthlyBox) || 0) * 54000),
@@ -669,7 +669,7 @@ export async function updateEvent(
         if (existing.status !== 'planned') {
           return {
             success: false,
-            message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Pusat.'
+            message: 'Aktivasi yang sudah diverifikasi tidak dapat diedit oleh outlet. Hubungi Admin Area.'
           };
         }
       }
@@ -912,7 +912,7 @@ export async function uploadPhoto(file: File, caption?: string): Promise<{ succe
   });
 }
 
-export async function verifyEvent(eventId: string, adminName = 'Admin Marketing Pusat'): Promise<boolean> {
+export async function verifyEvent(eventId: string, adminName = 'Admin Marketing Area'): Promise<boolean> {
   if (isSupabaseConfigured() && supabase) {
     try {
       const { error } = await supabase

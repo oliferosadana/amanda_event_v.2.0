@@ -68,7 +68,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
             Aktivasi Belum Diverifikasi
           </h4>
           <p style={{ fontSize: '12.5px', lineHeight: 1.5, marginBottom: '20px' }}>
-            Kegiatan <b>{event.id}</b> berstatus <i>"Belum Verifikasi"</i> dari Admin Pusat. Laporan realisasi dapat diisi setelah rencana aktivasi disetujui &amp; diverifikasi oleh Admin.
+            Kegiatan <b>{event.id}</b> berstatus <i>"Belum Verifikasi"</i> dari Admin Area. Laporan realisasi dapat diisi setelah rencana aktivasi disetujui &amp; diverifikasi oleh Admin.
           </p>
           <button className="cta" onClick={() => onNavigate('s-rencana')}>
             Buka Rencana Aktivasi

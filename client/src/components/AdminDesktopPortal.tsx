@@ -297,7 +297,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                 Amanda Brownies — Corporate Sales &amp; Marketing Portal
               </h1>
               <span className="bg-[#4F5B2A] text-[#FAF6EE] text-[10px] md:text-[11px] font-semibold px-2 py-0.5 rounded-full">
-                Pusat
+                Area
               </span>
             </div>
             <p className="text-[11px] md:text-xs text-[#625547] m-0 hidden sm:block">
@@ -334,7 +334,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
           <div className="flex items-center gap-2 md:gap-2.5 pl-1">
             <div className="text-left hidden md:block">
               <div className="text-xs font-semibold text-[#231B14] leading-tight">{currentUser.name}</div>
-              <div className="text-[10px] text-[#625547]">Admin Marketing Pusat</div>
+              <div className="text-[10px] text-[#625547]">Admin Marketing Area</div>
             </div>
             <button
               onClick={() => onNavigate('s-login')}
@@ -873,7 +873,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                 <div className="bg-[#FAF6EE] p-4 rounded-xl border border-[#D8C9A8] space-y-3">
                   <div className="flex items-center justify-between border-b border-[#D8C9A8] pb-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#4F5B2A] m-0 flex items-center gap-1.5">
-                      <Pencil size={13} /> Edit Data Aktivasi (Akses Admin Pusat)
+                      <Pencil size={13} /> Edit Data Aktivasi (Akses Admin Area)
                     </h4>
                     <span className="text-[11px] text-[#625547]">ID: <b>{inspectEvent.id}</b></span>
                   </div>

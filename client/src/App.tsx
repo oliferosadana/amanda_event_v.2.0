@@ -185,7 +185,7 @@ export function App() {
     }
     // Admin is only for oversight and monitoring, not for adding branch plans
     if (screen === 's-buat' && currentUser.role === 'admin') {
-      showToast('Admin Pusat bertugas mengawasi laporan. Penambahan rencana hanya untuk PIC Outlet.');
+      showToast('Admin Area bertugas mengawasi laporan. Penambahan rencana hanya untuk PIC Outlet.');
       return;
     }
     if (eventId) {

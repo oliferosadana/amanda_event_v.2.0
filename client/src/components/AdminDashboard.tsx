@@ -53,7 +53,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="userrow">
           <div onClick={() => onNavigate('s-login')} style={{ cursor: 'pointer', flex: 1 }}>
             <small>Panel Admin Marketing</small>
-            <b>Tim Marketing Pusat</b>
+            <b>Tim Marketing Area</b>
             <small>
               <Globe size={11} strokeWidth={2.5} />
               Pengawasan Semua Cabang Outlet

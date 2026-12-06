@@ -91,7 +91,7 @@ export const RealizationListScreen: React.FC<RealizationListScreenProps> = ({
               Belum Ada Kegiatan Siap Dilaporkan
             </h4>
             <p style={{ fontSize: '11.5px', color: '#625547', lineHeight: 1.5, margin: 0 }}>
-              Rencana aktivasi yang sudah diverifikasi Admin Pusat akan tampil di sini. Realisasi yang sudah selesai dapat dilihat pada menu <b>History</b>.
+              Rencana aktivasi yang sudah diverifikasi Admin Area akan tampil di sini. Realisasi yang sudah selesai dapat dilihat pada menu <b>History</b>.
             </p>
           </div>
         )}

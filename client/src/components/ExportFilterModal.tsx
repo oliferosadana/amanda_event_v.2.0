@@ -191,7 +191,7 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
           'Realisasi Qty (Box)': e.realization ? e.realization.actualQty : '-',
           'Realisasi Revenue (Rp)': e.realization ? e.realization.actualRevenue : '-',
           'Pencapaian (%)': e.realization && e.targetRevenue > 0 ? Math.round((e.realization.actualRevenue / e.targetRevenue) * 100) + '%' : '-',
-          'Status Kegiatan': e.status === 'verified' ? 'Terverifikasi Pusat' : (e.status === 'completed' ? 'Sudah Realisasi' : 'Menunggu Pelaksanaan'),
+          'Status Kegiatan': e.status === 'verified' ? 'Terverifikasi Area' : (e.status === 'completed' ? 'Sudah Realisasi' : 'Menunggu Pelaksanaan'),
           'Ada Kendala Cuaca/Lapangan': e.realization && e.realization.hasConstraint ? 'Ya, Ada Kendala' : 'Tidak',
           'Catatan Evaluasi / Kendala': e.realization ? e.realization.evaluasi : (e.notes || 'Belum dilaksanakan'),
           'Bukti 4 Foto Terlampir': e.realization ? 'Lengkap (4 Foto)' : 'Belum Ada'
@@ -317,7 +317,7 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
               >
                 <option value="all">Semua Status (Selesai &amp; Rencana)</option>
                 <option value="completed">Hanya Sudah Realisasi (Lengkap)</option>
-                <option value="verified">Hanya Terverifikasi Pusat</option>
+                <option value="verified">Hanya Terverifikasi Area</option>
                 <option value="planned">Hanya Menunggu Jadwal (Rencana)</option>
                 <option value="constraint">Hanya Event dengan Kendala</option>
               </select>
