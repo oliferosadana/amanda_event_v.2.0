@@ -12,6 +12,18 @@
     ]
   },
   {
+    "username": "viewer",
+    "password": "viewer123",
+    "name": "Manajemen Viewer",
+    "role": "viewer",
+    "outletId": null,
+    "outletName": "Kantor Area / View Only",
+    "avatar": "V",
+    "sdmList": [
+      "Manajemen Viewer"
+    ]
+  },
+  {
     "username": "balikpapan",
     "password": "bpp123",
     "name": "Nabila",

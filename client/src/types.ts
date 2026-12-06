@@ -12,7 +12,7 @@ export type ScreenType =
   | 's-admin' 
   | 's-profil';
 
-export type UserRole = 'pic' | 'admin';
+export type UserRole = 'pic' | 'admin' | 'viewer';
 
 export interface MonthTarget {
   month: number; // 1 to 12

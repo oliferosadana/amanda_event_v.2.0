@@ -385,13 +385,15 @@ export const ActivationTypesManagementView: React.FC<ActivationTypesManagementVi
               <RefreshCw size={15} className={loading ? 'animate-spin text-[#4F5B2A]' : ''} />
             </button>
 
-            <button
-              onClick={handleOpenCreate}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 text-xs font-bold shadow-xs transition-all cursor-pointer"
-            >
-              <Plus size={15} />
-              <span>Tambah Jenis Aktivasi</span>
-            </button>
+            {currentUser.role === 'admin' && (
+              <button
+                onClick={handleOpenCreate}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 text-xs font-bold shadow-xs transition-all cursor-pointer"
+              >
+                <Plus size={15} />
+                <span>Tambah Jenis Aktivasi</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -487,13 +489,16 @@ export const ActivationTypesManagementView: React.FC<ActivationTypesManagementVi
                       {/* Status */}
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         <button
-                          onClick={() => handleQuickToggleActive(item)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
+                          onClick={() => currentUser.role === 'admin' && handleQuickToggleActive(item)}
+                          disabled={currentUser.role !== 'admin'}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                            currentUser.role === 'admin' ? 'cursor-pointer' : 'cursor-default opacity-85'
+                          } ${
                             item.isActive
                               ? 'bg-[#F4ECDF] text-[#4F5B2A] border border-[#D8C9A8] hover:bg-[#EDE4D3]'
                               : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2]'
                           }`}
-                          title="Klik untuk mengaktifkan / menonaktifkan"
+                          title={currentUser.role === 'admin' ? 'Klik untuk mengaktifkan / menonaktifkan' : 'Mode View Only'}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${item.isActive ? 'bg-[#4F5B2A]' : 'bg-[#DC2626]'}`}></span>
                           {item.isActive ? 'Aktif' : 'Non-aktif'}
@@ -502,6 +507,9 @@ export const ActivationTypesManagementView: React.FC<ActivationTypesManagementVi
 
                       {/* Actions */}
                       <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {currentUser.role === 'viewer' ? (
+                          <span className="text-[11px] text-[#8C7D6E] italic">View Only</span>
+                        ) : (
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleOpenEdit(item)}
@@ -519,6 +527,7 @@ export const ActivationTypesManagementView: React.FC<ActivationTypesManagementVi
                             <Trash2 size={13} />
                           </button>
                         </div>
+                        )}
                       </td>
                     </tr>
                   );

@@ -34,16 +34,17 @@ function getSavedUser(): User | null {
 
 function getSavedScreen(user: User | null): ScreenType {
   if (!user) return 's-login';
+  const isPortalUser = user.role === 'admin' || user.role === 'viewer';
   try {
     const saved = localStorage.getItem(SESSION_SCREEN_KEY) as ScreenType | null;
     if (saved && saved !== 's-login') {
-      if (user.role === 'admin' && saved === 's-buat') return 's-admin';
+      if (isPortalUser && saved === 's-buat') return 's-admin';
       return saved;
     }
   } catch {
     // ignore
   }
-  return user.role === 'admin' ? 's-admin' : 's-home';
+  return isPortalUser ? 's-admin' : 's-home';
 }
 
 export function App() {
@@ -142,7 +143,8 @@ export function App() {
 
   // Handle Login
   const handleLogin = (user: User) => {
-    const nextScreen: ScreenType = user.role === 'admin' ? 's-admin' : 's-home';
+    const isPortalUser = user.role === 'admin' || user.role === 'viewer';
+    const nextScreen: ScreenType = isPortalUser ? 's-admin' : 's-home';
     setCurrentUser(user);
     setCurrentRole(user.role);
     setCurrentScreen(nextScreen);
@@ -184,8 +186,8 @@ export function App() {
       return;
     }
     // Admin is only for oversight and monitoring, not for adding branch plans
-    if (screen === 's-buat' && currentUser.role === 'admin') {
-      showToast('Admin Area bertugas mengawasi laporan. Penambahan rencana hanya untuk PIC Outlet.');
+    if (screen === 's-buat' && (currentUser.role === 'admin' || currentUser.role === 'viewer')) {
+      showToast('Akun Admin / View Only tidak dapat menambah rencana kegiatan cabang.');
       return;
     }
     if (eventId) {
@@ -272,8 +274,8 @@ export function App() {
     });
   }, [events, currentUser, currentMonthStr]);
 
-  // 1. DEDICATED RESPONSIVE DESKTOP PORTAL VIEW (EXCLUSIVELY FOR ADMIN - NO MOBILE MODE)
-  if (currentUser && currentUser.role === 'admin' && currentScreen !== 's-login') {
+  // 1. DEDICATED RESPONSIVE DESKTOP PORTAL VIEW (FOR ADMIN & VIEW-ONLY VIEWER)
+  if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'viewer') && currentScreen !== 's-login') {
     return (
       <div className="desktop-scroll-wrapper">
         <AdminDesktopPortal

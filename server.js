@@ -201,8 +201,8 @@ app.post('/api/users', (req, res) => {
     password: password || '123456',
     name: name.trim(),
     role: role || 'pic',
-    outletId: role === 'admin' ? null : (outletId || 'OUT').toUpperCase().trim(),
-    outletName: role === 'admin' ? 'Kantor Area / Marketing' : (outletName || `Amanda Brownies ${name}`).trim(),
+    outletId: (role === 'admin' || role === 'viewer') ? null : (outletId || 'OUT').toUpperCase().trim(),
+    outletName: role === 'admin' ? 'Kantor Area / Marketing' : role === 'viewer' ? 'Kantor Area / View Only' : (outletName || `Amanda Brownies ${name}`).trim(),
     avatar: name.trim().charAt(0).toUpperCase() || 'O',
     targetMonthlyBox: Number(targetMonthlyBox) || 200,
     targetMonthlyRevenue: Number(targetMonthlyRevenue) || ((Number(targetMonthlyBox) || 200) * 54000),
@@ -450,12 +450,14 @@ app.get('/api/events', (req, res) => {
         return e.date.startsWith(curYearMonth);
       });
     }
-  } else if (user.role === 'admin' && outletId && outletId !== 'all') {
-    filtered = filtered.filter(e => e.outletId === outletId);
+  } else if (user.role === 'admin' || user.role === 'viewer') {
+    if (outletId && outletId !== 'all') {
+      filtered = filtered.filter(e => e.outletId === outletId);
+    }
   }
 
-  // Admin filter by month if explicitly provided
-  if (user.role === 'admin' && month && month !== 'all') {
+  // Admin / Viewer filter by month if explicitly provided
+  if ((user.role === 'admin' || user.role === 'viewer') && month && month !== 'all') {
     filtered = filtered.filter(e => (e.date || '').startsWith(month));
   }
 
@@ -507,10 +509,10 @@ app.get('/api/events/:id', (req, res) => {
 // Create Rencana Aktivasi (Hanya untuk PIC Outlet)
 app.post('/api/events', (req, res) => {
   const user = req.user;
-  if (user.role === 'admin') {
+  if (user.role === 'admin' || user.role === 'viewer') {
     return res.status(403).json({
       success: false,
-      message: 'Akses ditolak: Akun Admin Area bertugas untuk pengawasan & verifikasi. Penambahan rencana kegiatan hanya dapat dilakukan oleh akun outlet cabang.'
+      message: 'Akses ditolak: Akun Admin/Viewer hanya bertugas untuk pengawasan. Penambahan rencana kegiatan hanya dapat dilakukan oleh akun outlet cabang.'
     });
   }
 
@@ -634,6 +636,13 @@ app.put('/api/events/:id', (req, res) => {
 
   const event = events[index];
 
+  if (user.role === 'viewer') {
+    return res.status(403).json({
+      success: false,
+      message: 'Akun View Only tidak memiliki izin untuk mengubah data.'
+    });
+  }
+
   if (user.role === 'pic') {
     if (event.outletId !== user.outletId) {
       return res.status(403).json({
@@ -681,6 +690,12 @@ app.put('/api/events/:id', (req, res) => {
 // Submit Report Realisasi Kegiatan + Dokumentasi
 app.post('/api/events/:id/realization', (req, res) => {
   const user = req.user;
+  if (user.role === 'viewer') {
+    return res.status(403).json({
+      success: false,
+      message: 'Akun View Only tidak memiliki izin untuk mengisi realisasi.'
+    });
+  }
   const events = getEvents();
   const index = events.findIndex(e => e.id.toUpperCase() === req.params.id.toUpperCase());
 
@@ -787,6 +802,13 @@ app.get('/api/stats', (req, res) => {
   const events = getEvents();
   const user = req.user;
   const users = getUsers();
+
+  if (user.role === 'viewer') {
+    return res.status(403).json({
+      success: false,
+      message: 'Akun View Only tidak memiliki izin untuk mengubah data.'
+    });
+  }
 
   if (user.role === 'pic') {
     // Stats specifically for this outlet in the current active month
@@ -916,6 +938,13 @@ app.get('/api/export/excel', (req, res) => {
   let targetEvents = [...events];
 
   // Isolation check: PIC can only export their own outlet
+  if (user.role === 'viewer') {
+    return res.status(403).json({
+      success: false,
+      message: 'Akun View Only tidak memiliki izin untuk mengubah data.'
+    });
+  }
+
   if (user.role === 'pic') {
     targetEvents = targetEvents.filter(e => (e.outletId || '').toUpperCase() === (user.outletId || '').toUpperCase());
   } else if (outletId && outletId !== 'all') {

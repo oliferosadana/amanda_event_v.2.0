@@ -52,7 +52,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
     username: string;
     password: string;
     name: string;
-    role: 'pic' | 'admin';
+    role: 'pic' | 'admin' | 'viewer';
     outletId: string;
     outletName: string;
     targetMonthlyBox: number;
@@ -162,8 +162,8 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
       password: formData.password || undefined,
       name: formData.name,
       role: formData.role,
-      outletId: formData.role === 'admin' ? null : formData.outletId.toUpperCase(),
-      outletName: formData.role === 'admin' ? 'Kantor Area / Marketing' : formData.outletName,
+      outletId: (formData.role === 'admin' || formData.role === 'viewer') ? null : formData.outletId.toUpperCase(),
+      outletName: formData.role === 'admin' ? 'Kantor Area / Marketing' : formData.role === 'viewer' ? 'Kantor Area / View Only' : formData.outletName,
       targetMonthlyBox: Number(formData.targetMonthlyBox) || 200,
       targetMonthlyRevenue: revNum,
       sdmList: sdmArray.length > 0 ? sdmArray : [formData.name]
@@ -226,14 +226,16 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => handleOpenSemesterTargets()}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FAF6EE] hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] text-xs font-bold shadow-xs transition-all"
-            title="Atur Target 1 Tahun & 2 Semester Tiap Outlet"
-          >
-            <Target size={15} />
-            <span>Target 2 Semester Outlet</span>
-          </button>
+          {currentUser.role === 'admin' && (
+            <button
+              onClick={() => handleOpenSemesterTargets()}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FAF6EE] hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] text-xs font-bold shadow-xs transition-all"
+              title="Atur Target 1 Tahun & 2 Semester Tiap Outlet"
+            >
+              <Target size={15} />
+              <span>Target 2 Semester Outlet</span>
+            </button>
+          )}
           <button
             onClick={loadUsers}
             disabled={loading}
@@ -242,13 +244,15 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </button>
-          <button
-            onClick={handleOpenCreate}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 text-xs font-bold shadow-xs transition-all"
-          >
-            <UserPlus size={15} />
-            <span>Tambah User Outlet</span>
-          </button>
+          {currentUser.role === 'admin' && (
+            <button
+              onClick={handleOpenCreate}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 text-xs font-bold shadow-xs transition-all"
+            >
+              <UserPlus size={15} />
+              <span>Tambah User Outlet</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -320,6 +324,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
               <option value="all">Semua Role ({users.length})</option>
               <option value="pic">PIC Outlet ({stats.totalOutlets})</option>
               <option value="admin">Admin Area</option>
+              <option value="viewer">Viewer Admin (View Only)</option>
             </select>
           </div>
         </div>
@@ -347,15 +352,21 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
               ) : (
                 filteredUsers.map(u => {
                   const isAdmin = u.role === 'admin';
+                  const isViewer = u.role === 'viewer';
+                  const isCentral = isAdmin || isViewer;
                   return (
                     <tr key={u.username} className="hover:bg-[#FAF6EE] transition-colors">
                       {/* Akun Username */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-mono font-bold text-[#231B14]">@{u.username}</div>
                         <span className={`inline-block text-[10px] font-bold px-1.5 py-0.2 rounded mt-0.5 border ${
-                          isAdmin ? 'bg-[#FAF6EE] text-[#4F5B2A] border-[#D8C9A8]' : 'bg-[#F4ECDF] text-[#353E1B] border-[#D8C9A8]'
+                          isViewer
+                            ? 'bg-[#FFFBEB] text-[#B8892D] border-[#FDE68A]'
+                            : isAdmin
+                              ? 'bg-[#FAF6EE] text-[#4F5B2A] border-[#D8C9A8]'
+                              : 'bg-[#F4ECDF] text-[#353E1B] border-[#D8C9A8]'
                         }`}>
-                          {isAdmin ? 'Admin Area' : 'PIC Outlet'}
+                          {isViewer ? 'View Only' : isAdmin ? 'Admin Area' : 'PIC Outlet'}
                         </span>
                       </td>
 
@@ -378,7 +389,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
 
                       {/* Target Bulanan */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        {isAdmin ? (
+                        {isCentral ? (
                           <span className="text-[#8C7D6E] italic">—</span>
                         ) : (
                           <div>
@@ -401,8 +412,11 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
 
                       {/* Aksi */}
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        {currentUser.role === 'viewer' ? (
+                          <span className="text-[11px] text-[#8C7D6E] italic">View Only</span>
+                        ) : (
                         <div className="flex items-center justify-end gap-1.5">
-                          {!isAdmin && (
+                          {!isCentral && (
                             <button
                               onClick={() => handleOpenSemesterTargets(u)}
                               className="px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#F4ECDF] text-[#4F5B2A] border border-[#D8C9A8] transition-all flex items-center gap-1 text-[11px] font-bold"
@@ -431,6 +445,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
                             </button>
                           )}
                         </div>
+                        )}
                       </td>
                     </tr>
                   );
@@ -531,6 +546,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
                   >
                     <option value="pic">PIC Outlet (Isolasi Cabang)</option>
                     <option value="admin">Admin Area (Akses Penuh)</option>
+                    <option value="viewer">Viewer Admin (Hanya Lihat / View Only)</option>
                   </select>
                 </div>
               </div>

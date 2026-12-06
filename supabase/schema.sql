@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   name TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('admin', 'pic')),
+  role TEXT NOT NULL CHECK (role IN ('admin', 'pic', 'viewer')),
   outlet_id TEXT,
   outlet_name TEXT NOT NULL,
   avatar TEXT,
@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS public.users (
 );
 
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS yearly_targets JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE public.users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'pic', 'viewer'));
 
 -- Indexing
 CREATE INDEX IF NOT EXISTS idx_users_username ON public.users(username);
@@ -212,6 +214,7 @@ CREATE POLICY "Public Event Photos Delete" ON storage.objects FOR DELETE USING (
 INSERT INTO public.users (username, password_hash, name, role, outlet_id, outlet_name, avatar, target_monthly_box, target_monthly_revenue, yearly_targets, sdm_list)
 VALUES
   ('admin', crypt('admin123', gen_salt('bf')), 'Tim Marketing Area', 'admin', null, 'Kantor Area / Marketing', 'M', 0, 0, '{}'::jsonb, ARRAY['Tim Marketing Area']),
+  ('viewer', crypt('viewer123', gen_salt('bf')), 'Manajemen Viewer', 'viewer', null, 'Kantor Area / View Only', 'V', 0, 0, '{}'::jsonb, ARRAY['Manajemen Viewer']),
   ('balikpapan', crypt('bpp123', gen_salt('bf')), 'Nabila', 'pic', 'BPP', 'Amanda Brownies Balikpapan', 'N', 0, 0, '{}'::jsonb, ARRAY['Nabila', 'Fikri', 'Ayu', 'Rudi']),
   ('tanjung', crypt('tjg123', gen_salt('bf')), 'Zhahra', 'pic', 'TJG', 'Amanda Brownies Tanjung', 'Z', 0, 0, '{}'::jsonb, ARRAY['Zhahra', 'Rahmat', 'Dina']),
   ('samarinda', crypt('smd123', gen_salt('bf')), 'Dimas', 'pic', 'SMR', 'Amanda Brownies Samarinda', 'D', 0, 0, '{}'::jsonb, ARRAY['Dimas', 'Rian', 'Siti']),

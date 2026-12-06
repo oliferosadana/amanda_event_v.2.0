@@ -52,6 +52,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   onRefresh,
   onToast
 }) => {
+  const isReadOnly = currentUser.role === 'viewer';
   const [activeTab, setActiveTab] = useState<'reports' | 'analytics' | 'users' | 'activation-types'>('reports');
   const [selectedOutlet, setSelectedOutlet] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
@@ -299,6 +300,11 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
               <span className="bg-[#4F5B2A] text-[#FAF6EE] text-[10px] md:text-[11px] font-semibold px-2 py-0.5 rounded-full">
                 Area
               </span>
+              {isReadOnly && (
+                <span className="bg-[#FFFBEB] text-[#B8892D] border border-[#FDE68A] text-[10px] md:text-[11px] font-bold px-2 py-0.5 rounded-full">
+                  View Only
+                </span>
+              )}
             </div>
             <p className="text-[11px] md:text-xs text-[#625547] m-0 hidden sm:block">
               Dashboard Konsolidasi &amp; Pengawasan Seluruh Laporan Event Aktivasi Cabang
@@ -334,7 +340,9 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
           <div className="flex items-center gap-2 md:gap-2.5 pl-1">
             <div className="text-left hidden md:block">
               <div className="text-xs font-semibold text-[#231B14] leading-tight">{currentUser.name}</div>
-              <div className="text-[10px] text-[#625547]">Admin Marketing Area</div>
+              <div className="text-[10px] text-[#625547]">
+                {isReadOnly ? 'Viewer Admin (Hanya Lihat)' : 'Admin Marketing Area'}
+              </div>
             </div>
             <button
               onClick={() => onNavigate('s-login')}
@@ -811,7 +819,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                                   <Eye size={13} /> Detail
                                 </button>
 
-                                {e.status === 'planned' && (
+                                {!isReadOnly && e.status === 'planned' && (
                                   <button
                                     onClick={evt => handleVerify(evt, e.id)}
                                     disabled={verifyingId === e.id}
@@ -1168,23 +1176,31 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                       Tutup
                     </button>
 
-                    <button
-                      onClick={startEditInspectEvent}
-                      className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#B8892D] text-[#8C671D] hover:bg-[#F4ECDF] transition-all flex items-center gap-1.5"
-                    >
-                      <Pencil size={14} />
-                      Edit Aktivasi
-                    </button>
+                    {!isReadOnly && (
+                      <button
+                        onClick={startEditInspectEvent}
+                        className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#B8892D] text-[#8C671D] hover:bg-[#F4ECDF] transition-all flex items-center gap-1.5"
+                      >
+                        <Pencil size={14} />
+                        Edit Aktivasi
+                      </button>
+                    )}
 
                     {inspectEvent.status === 'planned' ? (
-                      <button
-                        onClick={e => handleVerify(e, inspectEvent.id)}
-                        disabled={verifyingId === inspectEvent.id}
-                        className="px-4 py-2 text-xs font-bold rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 shadow-sm transition-all flex items-center gap-1.5"
-                      >
-                        <ShieldCheck size={15} />
-                        {verifyingId === inspectEvent.id ? 'Memverifikasi...' : 'Verifikasi Aktivasi (Kirim ke Outlet)'}
-                      </button>
+                      !isReadOnly ? (
+                        <button
+                          onClick={e => handleVerify(e, inspectEvent.id)}
+                          disabled={verifyingId === inspectEvent.id}
+                          className="px-4 py-2 text-xs font-bold rounded-lg bg-[#4F5B2A] hover:bg-[#353E1B] text-[#FAF6EE] border border-[#B8892D]/40 shadow-sm transition-all flex items-center gap-1.5"
+                        >
+                          <ShieldCheck size={15} />
+                          {verifyingId === inspectEvent.id ? 'Memverifikasi...' : 'Verifikasi Aktivasi (Kirim ke Outlet)'}
+                        </button>
+                      ) : (
+                        <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#FFFBEB] text-[#B8892D] border border-[#FDE68A] flex items-center gap-1.5">
+                          <Clock size={15} /> Belum Verifikasi (View Only)
+                        </span>
+                      )
                     ) : inspectEvent.status === 'verified' ? (
                       <span className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#F4ECDF] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5">
                         <ShieldCheck size={15} /> Aktivasi Terverifikasi

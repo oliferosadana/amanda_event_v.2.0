@@ -1,4 +1,4 @@
-import { User, EventItem, StatsData, ActivationType, OutletRanking, MonthTarget, SemesterTarget, YearTarget } from './types';
+import { User, UserRole, EventItem, StatsData, ActivationType, OutletRanking, MonthTarget, SemesterTarget, YearTarget } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 export const MONTH_NAMES = [
@@ -163,7 +163,7 @@ export async function loginUser(username: string, password: string): Promise<{ s
         const user: User = {
           username: row.username,
           name: row.name,
-          role: row.role as 'admin' | 'pic',
+          role: row.role as UserRole,
           outletId: row.outlet_id,
           outletName: row.outlet_name,
           avatar: row.avatar || (row.role === 'admin' ? 'M' : 'O'),
@@ -247,8 +247,8 @@ export async function createUser(adminUsername: string, payload: any): Promise<{
         password_hash: payload.password || '123456',
         name: payload.name,
         role: payload.role || 'pic',
-        outlet_id: payload.role === 'admin' ? null : (payload.outletId || 'OUT').toUpperCase().trim(),
-        outlet_name: payload.role === 'admin' ? 'Kantor Area / Marketing' : (payload.outletName || `Amanda Brownies ${payload.name}`).trim(),
+        outlet_id: (payload.role === 'admin' || payload.role === 'viewer') ? null : (payload.outletId || 'OUT').toUpperCase().trim(),
+        outlet_name: payload.role === 'admin' ? 'Kantor Area / Marketing' : payload.role === 'viewer' ? 'Kantor Area / View Only' : (payload.outletName || `Amanda Brownies ${payload.name}`).trim(),
         avatar: payload.name.charAt(0).toUpperCase() || 'O',
         target_monthly_box: Number(payload.targetMonthlyBox) || 0,
         target_monthly_revenue: Number(payload.targetMonthlyRevenue) || ((Number(payload.targetMonthlyBox) || 0) * 54000),
@@ -490,8 +490,11 @@ export async function fetchStats(username: string): Promise<StatsData | null> {
       const curYear = now.getFullYear();
       const curMonth = now.getMonth() + 1;
       const curYearMonth = `${curYear}-${String(curMonth).padStart(2, '0')}`;
-      const isPic = username.toLowerCase() !== 'admin';
-      const currentPicUser = isPic ? allUsers.find(u => u.username.toLowerCase() === username.toLowerCase()) : undefined;
+      const currentUserObj = allUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
+      const isPic = currentUserObj
+        ? currentUserObj.role === 'pic'
+        : (username.toLowerCase() !== 'admin' && username.toLowerCase() !== 'viewer');
+      const currentPicUser = isPic ? currentUserObj : undefined;
       const relevantEvents = isPic
         ? allEvents.filter(e =>
             (e.date || '').startsWith(curYearMonth) &&
