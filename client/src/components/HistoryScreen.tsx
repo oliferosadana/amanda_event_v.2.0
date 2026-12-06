@@ -69,7 +69,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
       <div style={{ margin: '12px 16px 4px', padding: '12px 14px', background: '#FAF6EE', border: '1px solid #D8C9A8', borderRadius: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <div>
           <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#625547', textTransform: 'uppercase' }}>
-            Total Omset Selesai
+            Total Actual Sales
           </div>
           <div style={{ fontSize: '15px', fontWeight: 800, color: '#231B14', marginTop: '2px' }}>
             {formatRupiah(totalActualRev)}

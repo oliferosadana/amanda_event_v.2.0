@@ -330,7 +330,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             }`}
           >
             <Banknote size={14} />
-            <span>Omset (Rp)</span>
+            <span>Sales / Penjualan (Rp)</span>
           </button>
           <button
             onClick={() => setMetricMode('box')}
@@ -350,7 +350,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <div className="bg-white p-4 rounded-xl border border-[#D8C9A8] shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#625547] flex items-center justify-between">
-            <span>Total Realisasi</span>
+            <span>Actual Sales</span>
             <TrendingUp size={15} className="text-[#059669]" />
           </div>
           <div className="text-base md:text-xl font-extrabold text-[#231B14] mt-1.5">
@@ -363,7 +363,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
 
         <div className="bg-white p-4 rounded-xl border border-[#D8C9A8] shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#625547] flex items-center justify-between">
-            <span>Target Nasional</span>
+            <span>Target Sales Nasional</span>
             <Target size={15} className="text-[#B8892D]" />
           </div>
           <div className="text-base md:text-xl font-extrabold text-[#231B14] mt-1.5">
@@ -493,7 +493,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             {/* SVG Grouped Bar Chart (2/3 Width) */}
             <div className="lg:col-span-2 relative bg-[#FAF6EE] p-4 rounded-xl border border-[#D8C9A8] overflow-hidden">
               <div className="text-[11px] font-bold text-[#625547] uppercase tracking-wider mb-2 flex justify-between">
-                <span>Perbandingan Omset / Volume per Cabang</span>
+                <span>Perbandingan Sales / Volume per Cabang</span>
                 <span className="text-[#4F5B2A]">{metricMode === 'revenue' ? 'Rupiah (IDR)' : 'Box Terjual'}</span>
               </div>
 
@@ -584,7 +584,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
                   <span>Distribusi Jenis Aktivasi</span>
                 </div>
                 <p className="text-[11px] text-[#625547] m-0 mb-3">
-                  Porsi kontribusi hasil {metricMode === 'revenue' ? 'omset' : 'box'} berdasarkan model kegiatan:
+                  Porsi kontribusi hasil {metricMode === 'revenue' ? 'sales / penjualan' : 'box'} berdasarkan model kegiatan:
                 </p>
 
                 {/* Categories List */}
@@ -750,8 +750,8 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             <span className="text-[#625547]">{filteredKpis.totalEvents} kegiatan ditemukan</span>
           </div>
           <div className="flex items-center gap-4 text-xs font-semibold">
-            <span>Realisasi: <b className="text-[#059669]">{metricMode === 'revenue' ? formatRupiah(filteredKpis.totActual) : `${filteredKpis.totActual} Box`}</b></span>
-            <span>Target: <b className="text-[#231B14]">{metricMode === 'revenue' ? formatRupiah(filteredKpis.totTarget) : `${filteredKpis.totTarget} Box`}</b></span>
+            <span>Actual Sales: <b className="text-[#059669]">{metricMode === 'revenue' ? formatRupiah(filteredKpis.totActual) : `${filteredKpis.totActual} Box`}</b></span>
+            <span>Target Sales: <b className="text-[#231B14]">{metricMode === 'revenue' ? formatRupiah(filteredKpis.totTarget) : `${filteredKpis.totTarget} Box`}</b></span>
             <span className="px-2 py-0.5 rounded bg-[#4F5B2A] text-[#FAF6EE] font-bold">{filteredKpis.pct}%</span>
           </div>
         </div>

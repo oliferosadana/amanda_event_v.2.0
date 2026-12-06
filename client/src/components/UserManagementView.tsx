@@ -283,11 +283,11 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
 
         <div className="bg-white p-4 rounded-xl border border-[#D8C9A8] shadow-xs">
           <div className="flex items-center justify-between text-[#625547] text-xs font-bold uppercase tracking-wider">
-            <span>Target Omset Bulanan</span>
+            <span>Target Sales Bulanan</span>
             <Target size={16} className="text-[#4F5B2A]" />
           </div>
           <div className="text-xl font-black text-[#4F5B2A] mt-2">{formatRupiah(stats.totalTargetRev)}</div>
-          <div className="text-xs text-[#625547] mt-0.5">Target revenue aktivasi</div>
+          <div className="text-xs text-[#625547] mt-0.5">Target sales aktivasi</div>
         </div>
       </div>
 
@@ -592,7 +592,7 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
 
                     {/* Target Monthly Revenue */}
                     <div>
-                      <label className="font-bold text-[#625547] block mb-1">Target Omset (Rp)</label>
+                      <label className="font-bold text-[#625547] block mb-1">Target Sales (Rp)</label>
                       <input
                         type="text"
                         value={formData.targetMonthlyRevenue}

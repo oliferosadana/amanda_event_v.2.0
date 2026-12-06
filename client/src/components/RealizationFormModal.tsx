@@ -296,7 +296,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
             />
           </div>
           <div className="field">
-            <label>Target Revenue (Rp)</label>
+            <label>Target Sales (Rp)</label>
             <input 
               type="text"
               value={formatRupiah(currentEvent.targetRevenue || 0)}
@@ -330,7 +330,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
             />
           </div>
           <div className="field">
-            <label>Total Revenue (Rp)</label>
+            <label>Actual Sales (Rp)</label>
             <input 
               value={actualRevenue} 
               onChange={e => setActualRevenue(e.target.value)}

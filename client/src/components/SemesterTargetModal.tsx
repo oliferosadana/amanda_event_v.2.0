@@ -116,7 +116,7 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
     const boxNum = Number(quickSemesterBox);
 
     if (!revNum && !boxNum) {
-      onToast('Masukkan nilai omset atau box semester terlebih dahulu');
+      onToast('Masukkan nilai target sales atau box semester terlebih dahulu');
       return;
     }
 
@@ -216,7 +216,7 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-[#D8C9A8]">
-                Tentukan target omset &amp; volume per semester dan per bulan untuk tiap outlet
+                Tentukan target sales &amp; volume per semester dan per bulan untuk tiap outlet
               </p>
             </div>
           </div>
@@ -282,7 +282,7 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
             {/* Card 1: Total Omset Semester */}
             <div className="bg-white p-3.5 rounded-xl border border-[#D8C9A8] shadow-xs flex flex-col justify-between">
               <span className="text-[11px] font-bold text-[#625547] uppercase tracking-wider">
-                Total Omset {currentSemesterTarget.name}
+                Total Target Sales {currentSemesterTarget.name}
               </span>
               <div className="text-xl font-black text-[#4F5B2A] mt-1">
                 {formatRupiah(semesterTotals.totalRev)}
@@ -314,7 +314,7 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
               <div className="grid grid-cols-2 gap-2 mt-1.5">
                 <input
                   type="text"
-                  placeholder="Omset (Rp)"
+                  placeholder="Target Sales (Rp)"
                   value={quickSemesterRev}
                   onChange={e => {
                     const num = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10) || 0;
@@ -381,7 +381,7 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
                     {/* Target Omset Input */}
                     <div>
                       <label className="text-[10.5px] font-bold text-[#625547] block mb-1">
-                        Target Omset (Rp)
+                        Target Sales (Rp)
                       </label>
                       <div className="relative">
                         <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8C7D6E]">Rp</span>

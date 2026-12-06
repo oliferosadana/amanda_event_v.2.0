@@ -87,7 +87,7 @@ export const PlanDetailScreen: React.FC<PlanDetailScreenProps> = ({
         <h5>SDM Bertugas &amp; Target</h5>
         <div className="row"><span>SDM Bertugas</span><b>{sdmString}</b></div>
         <div className="row"><span>Target Penjualan</span><b>{currentEvent.targetQty} Box</b></div>
-        <div className="row"><span>Target Revenue</span><b style={{ color: '#4F5B2A' }}>{formatRupiah(currentEvent.targetRevenue)}</b></div>
+        <div className="row"><span>Target Sales</span><b style={{ color: '#4F5B2A' }}>{formatRupiah(currentEvent.targetRevenue)}</b></div>
         <div className="row"><span>Keterangan</span><b>{currentEvent.notes || '—'}</b></div>
       </div>
 

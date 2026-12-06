@@ -518,7 +518,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                 <div className="flex items-center gap-2">
                   <TrendingUp size={16} className="text-[#B8892D]" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#625547] m-0">
-                    Peringkat &amp; Kontribusi Omset per Outlet Cabang
+                    Peringkat &amp; Kontribusi Sales / Penjualan per Outlet Cabang
                   </h3>
                 </div>
                 <span className="text-xs text-[#8C7D6E]">
@@ -673,8 +673,8 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                       <th className="py-3 px-4">ID Aktivasi</th>
                       <th className="py-3 px-4">Cabang &amp; Petugas</th>
                       <th className="py-3 px-4">Kegiatan &amp; Waktu</th>
-                      <th className="py-3 px-4 text-right">Target</th>
-                      <th className="py-3 px-4 text-right">Realisasi</th>
+                      <th className="py-3 px-4 text-right">Target Sales</th>
+                      <th className="py-3 px-4 text-right">Actual Sales</th>
                       <th className="py-3 px-4 text-center">Status</th>
                       <th className="py-3 px-4 text-center">Bukti 4 Foto</th>
                       <th className="py-3 px-4 text-right">Aksi</th>
@@ -952,7 +952,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Target Revenue (Rp)</label>
+                        <label className="block text-[11px] font-bold text-[#625547] mb-1">Target Sales (Rp)</label>
                         <input
                           type="number"
                           min={0}
@@ -1007,7 +1007,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
                   <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
-                    <div className="text-[11px] text-[#625547]">Target Aktivasi</div>
+                    <div className="text-[11px] text-[#625547]">Target Sales</div>
                     <div className="text-base font-extrabold text-[#231B14] mt-1">
                       {formatRupiah(inspectEvent.targetRevenue)}
                     </div>
@@ -1015,7 +1015,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                   </div>
 
                   <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
-                    <div className="text-[11px] text-[#4F5B2A] font-bold">Realisasi Terjual</div>
+                    <div className="text-[11px] text-[#4F5B2A] font-bold">Actual Sales</div>
                     <div className="text-base font-extrabold text-[#4F5B2A] mt-1">
                       {formatRupiah(inspectEvent.realization?.actualRevenue ?? inspectEvent.targetRevenue)}
                     </div>

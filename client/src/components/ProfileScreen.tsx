@@ -47,9 +47,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       SDM: (e.sdm || []).join(', '),
       Status: e.status === 'completed' ? 'Selesai' : e.status === 'verified' ? 'Terverifikasi' : 'Belum Verifikasi',
       'Target (Box)': e.targetQty,
-      'Target (Rp)': e.targetRevenue,
+      'Target Sales (Rp)': e.targetRevenue,
       'Realisasi (Box)': e.realization?.actualQty ?? 0,
-      'Realisasi (Rp)': e.realization?.actualRevenue ?? 0,
+      'Actual Sales (Rp)': e.realization?.actualRevenue ?? 0,
       Evaluasi: e.realization?.evaluasi || '-'
     }));
 

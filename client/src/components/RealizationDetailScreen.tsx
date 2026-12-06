@@ -80,7 +80,7 @@ export const RealizationDetailScreen: React.FC<RealizationDetailScreenProps> = (
       <div className="kv">
         <h5>Hasil Penjualan Realisasi</h5>
         <div className="row"><span>Qty Terjual</span><b>{actualQty} Box</b></div>
-        <div className="row"><span>Total Revenue</span><b style={{ color: '#4F5B2A' }}>{formatRupiah(actualRevenue)}</b></div>
+        <div className="row"><span>Actual Sales</span><b style={{ color: '#4F5B2A' }}>{formatRupiah(actualRevenue)}</b></div>
         <div className="row"><span>SDM Bertugas</span><b>{sdmString}</b></div>
       </div>
 

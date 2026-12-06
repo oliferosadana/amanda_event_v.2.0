@@ -187,9 +187,9 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
           'Jam Kegiatan': e.time,
           'SDM Bertugas': (e.realization ? e.realization.sdm : e.sdm || []).join(', '),
           'Target Qty (Box)': e.targetQty,
-          'Target Revenue (Rp)': e.targetRevenue,
+          'Target Sales (Rp)': e.targetRevenue,
           'Realisasi Qty (Box)': e.realization ? e.realization.actualQty : '-',
-          'Realisasi Revenue (Rp)': e.realization ? e.realization.actualRevenue : '-',
+          'Actual Sales (Rp)': e.realization ? e.realization.actualRevenue : '-',
           'Pencapaian (%)': e.realization && e.targetRevenue > 0 ? Math.round((e.realization.actualRevenue / e.targetRevenue) * 100) + '%' : '-',
           'Status Kegiatan': e.status === 'verified' ? 'Terverifikasi Area' : (e.status === 'completed' ? 'Sudah Realisasi' : 'Menunggu Pelaksanaan'),
           'Ada Kendala Cuaca/Lapangan': e.realization && e.realization.hasConstraint ? 'Ya, Ada Kendala' : 'Tidak',
@@ -219,10 +219,10 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
               'Total Event Sesuai Filter': oEvents.length,
               'Event Selesai': done.length,
               'Event Rencana': oEvents.length - done.length,
-              'Target Omset Bulanan (Rp)': targetRev,
-              'Realisasi Omset Terfilter (Rp)': totalRev,
+              'Target Sales Bulanan (Rp)': targetRev,
+              'Actual Sales Terfilter (Rp)': totalRev,
               'Realisasi Box Terfilter': totalBox,
-              'Ketercapaian Omset (%)': targetRev > 0 ? Math.round((totalRev / targetRev) * 100) + '%' : '0%'
+              'Ketercapaian Sales (%)': targetRev > 0 ? Math.round((totalRev / targetRev) * 100) + '%' : '0%'
             };
           });
           const ws2 = XLSX.utils.json_to_sheet(summaryRows.length > 0 ? summaryRows : [{ 'Keterangan': 'Tidak ada ringkasan' }]);

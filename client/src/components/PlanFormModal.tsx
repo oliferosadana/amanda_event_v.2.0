@@ -249,7 +249,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
             />
           </div>
           <div className="field">
-            <label>Target Revenue (Rp)</label>
+            <label>Target Sales (Rp)</label>
             <input 
               value={rev} 
               onChange={e => setRev(e.target.value)}

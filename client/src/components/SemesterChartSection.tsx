@@ -415,7 +415,7 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
         {/* Card 1: Total Realisasi Semester */}
         <div className="bg-[#FAF6EE] p-3.5 rounded-xl border border-[#D8C9A8] flex flex-col justify-between">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#625547] flex items-center justify-between">
-            <span>Realisasi {selectedSemester === 'all' ? 'Tahunan' : `Semester ${selectedSemester}`}</span>
+            <span>Actual Sales {selectedSemester === 'all' ? 'Tahunan' : `Semester ${selectedSemester}`}</span>
             <TrendingUp size={15} className="text-[#059669]" />
           </div>
           <div className="text-base md:text-lg font-black text-[#231B14] mt-1">
@@ -431,7 +431,7 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
         {/* Card 2: Target Semester */}
         <div className="bg-[#FAF6EE] p-3.5 rounded-xl border border-[#D8C9A8] flex flex-col justify-between">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#625547] flex items-center justify-between">
-            <span>Target {selectedSemester === 'all' ? 'Tahunan' : `Semester ${selectedSemester}`}</span>
+            <span>Target Sales {selectedSemester === 'all' ? 'Tahunan' : `Semester ${selectedSemester}`}</span>
             <Target size={15} className="text-[#B8892D]" />
           </div>
           <div className="text-base md:text-lg font-black text-[#231B14] mt-1">
@@ -566,7 +566,7 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
               Capaian {selectedSemester === 'all' ? 'Tahun Penuh' : `Semester ${selectedSemester}`} per Cabang ({outletSemesterStats.length} Outlet)
             </span>
             <span className="text-[#4F5B2A] font-semibold">
-              {metricMode === 'revenue' ? 'Nominal Omset (IDR)' : 'Volume (Box Terjual)'}
+              {metricMode === 'revenue' ? 'Nominal Sales (IDR)' : 'Volume (Box Terjual)'}
             </span>
           </div>
 
@@ -861,8 +861,8 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
 
             <div className="mt-4 pt-3 border-t border-[#D8C9A8]/50 text-[11px] text-[#625547] flex justify-between">
               <span>Status Semester 2:</span>
-              <b className={aggregateSemesterKpis.s2Pct > 80 ? 'text-[#4F5B2A]' : 'text-[#DC2626]'}>
-                {aggregateSemesterKpis.s2Pct > 80 ? '✓ Semester Sedang Berjalan Baik' : 'Fokus Peningkatan Omset'}
+                <b className={aggregateSemesterKpis.s2Pct > 80 ? 'text-[#4F5B2A]' : 'text-[#DC2626]'}>
+                {aggregateSemesterKpis.s2Pct > 80 ? '✓ Semester Sedang Berjalan Baik' : 'Fokus Peningkatan Sales'}
               </b>
             </div>
           </div>
