@@ -378,26 +378,30 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
             <BarChart3 size={15} />
             <span>Visual Grafik &amp; Analitik</span>
           </button>
-          <button
-            onClick={() => setActiveTab('users')}
-            className={`py-3 px-3.5 md:px-4 text-xs font-bold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${activeTab === 'users'
-              ? 'border-[#4F5B2A] text-[#4F5B2A]'
-              : 'border-transparent text-[#625547] hover:text-[#231B14]'
-              }`}
-          >
-            <Users size={15} />
-            <span>Manajemen User &amp; Outlet Cabang</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('activation-types')}
-            className={`py-3 px-3.5 md:px-4 text-xs font-bold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${activeTab === 'activation-types'
-              ? 'border-[#4F5B2A] text-[#4F5B2A]'
-              : 'border-transparent text-[#625547] hover:text-[#231B14]'
-              }`}
-          >
-            <Tag size={15} />
-            <span>Manajemen Jenis Aktivasi</span>
-          </button>
+          {!isReadOnly && (
+            <>
+              <button
+                onClick={() => setActiveTab('users')}
+                className={`py-3 px-3.5 md:px-4 text-xs font-bold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${activeTab === 'users'
+                  ? 'border-[#4F5B2A] text-[#4F5B2A]'
+                  : 'border-transparent text-[#625547] hover:text-[#231B14]'
+                  }`}
+              >
+                <Users size={15} />
+                <span>Manajemen User &amp; Outlet Cabang</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('activation-types')}
+                className={`py-3 px-3.5 md:px-4 text-xs font-bold border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${activeTab === 'activation-types'
+                  ? 'border-[#4F5B2A] text-[#4F5B2A]'
+                  : 'border-transparent text-[#625547] hover:text-[#231B14]'
+                  }`}
+              >
+                <Tag size={15} />
+                <span>Manajemen Jenis Aktivasi</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -410,9 +414,9 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
             onNavigate={onNavigate}
             onToast={onToast}
           />
-        ) : activeTab === 'users' ? (
+        ) : !isReadOnly && activeTab === 'users' ? (
           <UserManagementView currentUser={currentUser} onToast={onToast} />
-        ) : activeTab === 'activation-types' ? (
+        ) : !isReadOnly && activeTab === 'activation-types' ? (
           <ActivationTypesManagementView
             currentUser={currentUser}
             onToast={onToast}
