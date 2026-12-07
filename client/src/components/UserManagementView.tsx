@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { User } from '../types';
-import { fetchUsers, createUser, updateUser, deleteUser, formatRupiah } from '../api';
+import { fetchUsers, createUser, updateUser, deleteUser, formatRupiah, formatNominalInput } from '../api';
 import { SemesterTargetModal } from './SemesterTargetModal';
 import { 
   Users, 
@@ -612,7 +612,8 @@ export const UserManagementView: React.FC<UserManagementViewProps> = ({ currentU
                       <input
                         type="text"
                         value={formData.targetMonthlyRevenue}
-                        onChange={e => setFormData({ ...formData, targetMonthlyRevenue: e.target.value })}
+                        onChange={e => setFormData({ ...formData, targetMonthlyRevenue: formatNominalInput(e.target.value) })}
+                        inputMode="numeric"
                         className="w-full p-2.5 rounded-lg border border-[#D8C9A8] bg-[#FAF6EE] focus:bg-white focus:border-[#4F5B2A] outline-none font-bold text-[#4F5B2A]"
                       />
                     </div>

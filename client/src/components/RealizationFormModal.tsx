@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { User, EventItem, ScreenType, PhotoDocumentation } from '../types';
-import { formatRupiah, submitRealization, uploadPhoto } from '../api';
+import { formatRupiah, submitRealization, uploadPhoto, formatNominalInput } from '../api';
 import { 
   ChevronLeft, CheckCircle2, Store, Sparkles, Users, Receipt, Send, 
   ShieldCheck, UploadCloud, Camera, Eye, Trash2, X, RefreshCw, Clock 
@@ -332,8 +332,11 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
           <div className="field">
             <label>Actual Sales (Rp)</label>
             <input 
+              type="text"
+              inputMode="numeric"
               value={actualRevenue} 
-              onChange={e => setActualRevenue(e.target.value)}
+              onChange={e => setActualRevenue(formatNominalInput(e.target.value))}
+              placeholder="0"
               required 
             />
           </div>

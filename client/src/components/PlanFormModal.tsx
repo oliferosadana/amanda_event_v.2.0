@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User, EventItem, ScreenType, ActivationType } from '../types';
-import { generateEventId, fetchActivationTypes } from '../api';
+import { generateEventId, fetchActivationTypes, formatNominalInput, parseNominalInput } from '../api';
 import { ChevronLeft, Sparkles, Send, CheckCircle2 } from 'lucide-react';
 
 interface PlanFormModalProps {
@@ -42,11 +42,11 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
       ? editingEvent.sdm.join(', ')
       : (currentUser.name || 'Nabila')
   );
-  const [qty, setQty] = useState(editingEvent?.targetQty ?? 30);
+  const [qty, setQty] = useState(editingEvent?.targetQty ?? 0);
   const [rev, setRev] = useState(
     editingEvent?.targetRevenue !== undefined
       ? editingEvent.targetRevenue.toLocaleString('id-ID')
-      : '1.620.000'
+      : '0'
   );
   const [notes, setNotes] = useState(editingEvent?.notes || '—');
   const [showSuccess, setShowSuccess] = useState(false);
@@ -79,7 +79,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     e.preventDefault();
     setSubmitting(true);
 
-    const parsedRev = parseInt(rev.replace(/[^0-9]/g, ''), 10);
+    const parsedRev = parseNominalInput(rev);
     const payload = {
       id: autoId,
       type,
@@ -88,8 +88,8 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
       date,
       time,
       sdm: sdm.split(',').map(s => s.trim()).filter(Boolean),
-      targetQty: Number(qty) || 30,
-      targetRevenue: isNaN(parsedRev) ? 1620000 : parsedRev,
+      targetQty: Number(qty) || 0,
+      targetRevenue: parsedRev,
       notes
     };
 
@@ -239,9 +239,10 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
             <label>Target Penjualan (Box)</label>
             <input 
               type="number" 
+              min={0}
               value={qty} 
               onChange={e => {
-                const val = Number(e.target.value);
+                const val = Math.max(0, Number(e.target.value) || 0);
                 setQty(val);
                 setRev((val * 54000).toLocaleString('id-ID'));
               }}
@@ -251,8 +252,11 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
           <div className="field">
             <label>Target Sales (Rp)</label>
             <input 
+              type="text"
+              inputMode="numeric"
               value={rev} 
-              onChange={e => setRev(e.target.value)}
+              onChange={e => setRev(formatNominalInput(e.target.value))}
+              placeholder="0"
               required 
             />
           </div>

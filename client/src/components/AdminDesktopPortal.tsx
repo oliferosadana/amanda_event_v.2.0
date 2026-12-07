@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, EventItem, ScreenType, ActivationType } from '../types';
-import { formatRupiah, formatDate, verifyEvent, updateEvent, fetchActivationTypes } from '../api';
+import { formatRupiah, formatDate, verifyEvent, updateEvent, deleteEvent, fetchActivationTypes, formatNominalInput, parseNominalInput } from '../api';
 import { UserManagementView } from './UserManagementView';
 import { ActivationTypesManagementView } from './ActivationTypesManagementView';
 import { VisualAnalyticsView } from './VisualAnalyticsView';
@@ -34,7 +34,8 @@ import {
   BarChart3,
   Smartphone,
   Pencil,
-  Save
+  Save,
+  Trash2
 } from 'lucide-react';
 
 interface AdminDesktopPortalProps {
@@ -61,6 +62,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   const [inspectEvent, setInspectEvent] = useState<EventItem | null>(null);
   const [adminPreviewPhoto, setAdminPreviewPhoto] = useState<{ title: string; url: string; caption?: string } | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
   const [activationTypes, setActivationTypes] = useState<ActivationType[]>([]);
   const [isEditingEvent, setIsEditingEvent] = useState<boolean>(false);
@@ -73,7 +75,11 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
     time: string;
     sdm: string;
     targetQty: number;
-    targetRevenue: number;
+    targetRevenue: string;
+    actualQty: number;
+    actualRevenue: string;
+    evaluasi: string;
+    hasConstraint: boolean;
     notes: string;
   }>({
     type: '',
@@ -83,7 +89,11 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
     time: '',
     sdm: '',
     targetQty: 0,
-    targetRevenue: 0,
+    targetRevenue: '0',
+    actualQty: 0,
+    actualRevenue: '',
+    evaluasi: '',
+    hasConstraint: false,
     notes: ''
   });
 
@@ -93,6 +103,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
   const startEditInspectEvent = () => {
     if (!inspectEvent) return;
+    const hasReal = inspectEvent.status === 'completed' || !!inspectEvent.realization;
     setEditForm({
       type: inspectEvent.type || '',
       title: inspectEvent.title || '',
@@ -101,7 +112,11 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
       time: inspectEvent.time || '',
       sdm: (inspectEvent.sdm || []).join(', '),
       targetQty: inspectEvent.targetQty || 0,
-      targetRevenue: inspectEvent.targetRevenue || 0,
+      targetRevenue: (inspectEvent.targetRevenue || 0).toLocaleString('id-ID'),
+      actualQty: hasReal ? (inspectEvent.realization?.actualQty ?? 0) : 0,
+      actualRevenue: hasReal ? (inspectEvent.realization?.actualRevenue ?? 0).toLocaleString('id-ID') : '',
+      evaluasi: inspectEvent.realization?.evaluasi || '',
+      hasConstraint: !!inspectEvent.realization?.hasConstraint,
       notes: inspectEvent.notes || ''
     });
     setIsEditingEvent(true);
@@ -110,7 +125,12 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   const handleSaveAdminEdit = async () => {
     if (!inspectEvent) return;
     setSavingEdit(true);
-    const res = await updateEvent(currentUser.username, inspectEvent.id, {
+    const parsedTargetRev = parseNominalInput(editForm.targetRevenue);
+    const parsedActualRev = parseNominalInput(editForm.actualRevenue);
+    const alreadyHasReal = inspectEvent.status === 'completed' || !!inspectEvent.realization;
+    const adminFilledReal = editForm.actualQty > 0 || parsedActualRev > 0 || editForm.evaluasi.trim().length > 0;
+
+    const payload: any = {
       type: editForm.type,
       title: editForm.title,
       location: editForm.location,
@@ -118,9 +138,20 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
       time: editForm.time,
       sdm: editForm.sdm.split(',').map(s => s.trim()).filter(Boolean),
       targetQty: Number(editForm.targetQty) || 0,
-      targetRevenue: Number(editForm.targetRevenue) || 0,
+      targetRevenue: parsedTargetRev,
       notes: editForm.notes
-    });
+    };
+
+    if (alreadyHasReal || adminFilledReal) {
+      payload.realization = {
+        actualQty: Number(editForm.actualQty) || 0,
+        actualRevenue: parsedActualRev,
+        evaluasi: editForm.evaluasi,
+        hasConstraint: editForm.hasConstraint
+      };
+    }
+
+    const res = await updateEvent(currentUser.username, inspectEvent.id, payload);
     setSavingEdit(false);
 
     if (res.success && res.event) {
@@ -130,6 +161,29 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
       onToast(`Data aktivasi ${inspectEvent.id} berhasil diperbarui`);
     } else {
       onToast(res.message || 'Gagal memperbarui data aktivasi');
+    }
+  };
+
+  const handleDeleteEvent = async (e: React.MouseEvent, eventItem: EventItem) => {
+    e.stopPropagation();
+    if (isReadOnly) return;
+    const confirmed = window.confirm(
+      `Hapus kegiatan aktivasi ${eventItem.id} (${eventItem.title})?\n\nData rencana, realisasi, dan foto terkait akan dihapus permanen.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(eventItem.id);
+    const res = await deleteEvent(currentUser.username, eventItem.id);
+    setDeletingId(null);
+
+    if (res.success) {
+      if (inspectEvent && inspectEvent.id === eventItem.id) {
+        setInspectEvent(null);
+      }
+      onRefresh();
+      onToast(res.message || `Aktivasi ${eventItem.id} berhasil dihapus`);
+    } else {
+      onToast(res.message || 'Gagal menghapus aktivasi');
     }
   };
 
@@ -701,11 +755,10 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                       </tr>
                     ) : (
                       filteredEvents.map(e => {
-                        const isCompleted = e.status === 'completed' || e.status === 'verified';
-                        const isVerified = e.status === 'verified';
-                        const actualQty = e.realization?.actualQty ?? e.targetQty;
-                        const actualRev = e.realization?.actualRevenue ?? e.targetRevenue;
-                        const targetRatio = e.targetRevenue > 0 ? Math.round((actualRev / e.targetRevenue) * 100) : 100;
+                        const hasRealization = e.status === 'completed' || !!e.realization;
+                        const actualQty = e.realization?.actualQty ?? 0;
+                        const actualRev = e.realization?.actualRevenue ?? 0;
+                        const targetRatio = e.targetRevenue > 0 ? Math.round((actualRev / e.targetRevenue) * 100) : 0;
                         const hasConstraint = !!e.realization?.hasConstraint;
 
                         return (
@@ -752,7 +805,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
                             {/* Realisasi */}
                             <td className="py-3 px-4 text-right whitespace-nowrap">
-                              {isCompleted ? (
+                              {hasRealization ? (
                                 <>
                                   <div className="font-bold text-[#4F5B2A]">{formatRupiah(actualRev)}</div>
                                   <div className="text-[11px] text-[#231B14] font-medium flex items-center justify-end gap-1">
@@ -801,7 +854,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
                             {/* Bukti 4 Foto */}
                             <td className="py-3 px-4 text-center whitespace-nowrap">
-                              {isCompleted ? (
+                              {hasRealization ? (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4F5B2A] bg-[#F4ECDF] px-2 py-1 rounded-md border border-[#D8C9A8]">
                                   <CheckCircle2 size={12} strokeWidth={2.5} /> 4/4 Lengkap
                                 </span>
@@ -831,6 +884,17 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                                     title="Verifikasi Aktivasi Ini Agar Muncul di Outlet"
                                   >
                                     <ShieldCheck size={13} /> {verifyingId === e.id ? '...' : 'Verifikasi'}
+                                  </button>
+                                )}
+
+                                {!isReadOnly && (
+                                  <button
+                                    onClick={evt => handleDeleteEvent(evt, e)}
+                                    disabled={deletingId === e.id}
+                                    className="p-1.5 text-xs font-semibold rounded-md bg-white hover:bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] transition-all flex items-center"
+                                    title="Hapus Aktivasi Ini"
+                                  >
+                                    <Trash2 size={13} />
                                   </button>
                                 )}
                               </div>
@@ -957,8 +1021,12 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                           min={0}
                           value={editForm.targetQty}
                           onChange={e => {
-                            const val = Number(e.target.value);
-                            setEditForm(prev => ({ ...prev, targetQty: val, targetRevenue: val * 54000 }));
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setEditForm(prev => ({
+                              ...prev,
+                              targetQty: val,
+                              targetRevenue: (val * 54000).toLocaleString('id-ID')
+                            }));
                           }}
                           className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
                         />
@@ -966,13 +1034,65 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                       <div>
                         <label className="block text-[11px] font-bold text-[#625547] mb-1">Target Sales (Rp)</label>
                         <input
-                          type="number"
-                          min={0}
+                          type="text"
+                          inputMode="numeric"
                           value={editForm.targetRevenue}
-                          onChange={e => setEditForm(prev => ({ ...prev, targetRevenue: Number(e.target.value) }))}
+                          onChange={e => setEditForm(prev => ({ ...prev, targetRevenue: formatNominalInput(e.target.value) }))}
+                          placeholder="0"
                           className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
                         />
                       </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#4F5B2A] mb-1">Actual Qty (Box)</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={editForm.actualQty}
+                          onChange={e => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setEditForm(prev => ({
+                              ...prev,
+                              actualQty: val,
+                              actualRevenue: (val * 54000).toLocaleString('id-ID')
+                            }));
+                          }}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#4F5B2A] mb-1">Actual Sales (Rp)</label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={editForm.actualRevenue}
+                          onChange={e => setEditForm(prev => ({ ...prev, actualRevenue: formatNominalInput(e.target.value) }))}
+                          placeholder={inspectEvent.realization ? '0' : 'Kosongkan jika belum realisasi'}
+                          className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#625547] mb-1">Evaluasi Realisasi</label>
+                      <input
+                        value={editForm.evaluasi}
+                        onChange={e => setEditForm(prev => ({ ...prev, evaluasi: e.target.value }))}
+                        placeholder="Catatan evaluasi realisasi..."
+                        className="w-full p-2 rounded-lg border border-[#D8C9A8] bg-white text-xs text-[#231B14]"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 pt-5">
+                      <input
+                        id="admin-edit-constraint"
+                        type="checkbox"
+                        checked={editForm.hasConstraint}
+                        onChange={e => setEditForm(prev => ({ ...prev, hasConstraint: e.target.checked }))}
+                        className="rounded border-[#D8C9A8] accent-[#4F5B2A]"
+                      />
+                      <label htmlFor="admin-edit-constraint" className="text-[11px] font-bold text-[#625547] cursor-pointer">
+                        Ada Kendala Cuaca / Lapangan
+                      </label>
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[11px] font-bold text-[#625547] mb-1">Keterangan</label>
@@ -1026,34 +1146,57 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                     <div className="text-xs text-[#625547] font-medium">{inspectEvent.targetQty} Box</div>
                   </div>
 
-                  <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
-                    <div className="text-[11px] text-[#4F5B2A] font-bold">Actual Sales</div>
-                    <div className="text-base font-extrabold text-[#4F5B2A] mt-1">
-                      {formatRupiah(inspectEvent.realization?.actualRevenue ?? inspectEvent.targetRevenue)}
-                    </div>
-                    <div className="text-xs text-[#4F5B2A] font-bold">
-                      {inspectEvent.realization?.actualQty ?? inspectEvent.targetQty} Box
-                    </div>
-                  </div>
-
                   {(() => {
+                    const inspectHasRealization = inspectEvent.status === 'completed' || !!inspectEvent.realization;
+                    const inspectActualRev = inspectEvent.realization?.actualRevenue ?? 0;
+                    const inspectActualQty = inspectEvent.realization?.actualQty ?? 0;
                     const inspectRatio = inspectEvent.targetRevenue > 0
-                      ? Math.round(((inspectEvent.realization?.actualRevenue ?? inspectEvent.targetRevenue) / inspectEvent.targetRevenue) * 100)
-                      : 100;
+                      ? Math.round((inspectActualRev / inspectEvent.targetRevenue) * 100)
+                      : 0;
                     const isHigh = inspectRatio > 80;
 
                     return (
-                      <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
-                        <div className="text-[11px] text-[#625547]">Pencapaian Target</div>
-                        <div className={`text-base font-extrabold mt-1 ${isHigh ? 'text-[#4F5B2A]' : 'text-[#DC2626]'}`}>
-                          {inspectRatio}%
+                      <>
+                        <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
+                          <div className="text-[11px] text-[#4F5B2A] font-bold">Actual Sales</div>
+                          {inspectHasRealization ? (
+                            <>
+                              <div className="text-base font-extrabold text-[#4F5B2A] mt-1">
+                                {formatRupiah(inspectActualRev)}
+                              </div>
+                              <div className="text-xs text-[#4F5B2A] font-bold">
+                                {inspectActualQty} Box
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="text-base font-extrabold text-[#8C7D6E] mt-1">-</div>
+                              <div className="text-xs text-[#8C7D6E] italic">Belum realisasi</div>
+                            </>
+                          )}
                         </div>
-                        <div className="text-xs text-[#625547]">
-                          {inspectEvent.status === 'completed' || inspectEvent.status === 'verified'
-                            ? (isHigh ? '✓ Target tercapai (>80%)' : 'Perlu ditingkatkan (≤80%)')
-                            : 'Menunggu pelaksanaan'}
+
+                        <div className="bg-white p-3 rounded-lg border border-[#D8C9A8]">
+                          <div className="text-[11px] text-[#625547]">Pencapaian Target</div>
+                          {inspectHasRealization ? (
+                            <>
+                              <div className={`text-base font-extrabold mt-1 ${isHigh ? 'text-[#4F5B2A]' : 'text-[#DC2626]'}`}>
+                                {inspectRatio}%
+                              </div>
+                              <div className="text-xs text-[#625547]">
+                                {isHigh ? '✓ Target tercapai (>80%)' : 'Perlu ditingkatkan (≤80%)'}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="text-base font-extrabold text-[#8C7D6E] mt-1">-</div>
+                              <div className="text-xs text-[#8C7D6E] italic">
+                                {inspectEvent.status === 'verified' ? 'Menunggu realisasi outlet' : 'Menunggu pelaksanaan'}
+                              </div>
+                            </>
+                          )}
                         </div>
-                      </div>
+                      </>
                     );
                   })()}
                 </div>
@@ -1181,13 +1324,23 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                     </button>
 
                     {!isReadOnly && (
-                      <button
-                        onClick={startEditInspectEvent}
-                        className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#B8892D] text-[#8C671D] hover:bg-[#F4ECDF] transition-all flex items-center gap-1.5"
-                      >
-                        <Pencil size={14} />
-                        Edit Aktivasi
-                      </button>
+                      <>
+                        <button
+                          onClick={e => handleDeleteEvent(e, inspectEvent)}
+                          disabled={deletingId === inspectEvent.id}
+                          className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#FECDD3] text-[#BE123C] hover:bg-[#FFF1F2] transition-all flex items-center gap-1.5"
+                        >
+                          <Trash2 size={14} />
+                          {deletingId === inspectEvent.id ? 'Menghapus...' : 'Hapus'}
+                        </button>
+                        <button
+                          onClick={startEditInspectEvent}
+                          className="px-3.5 py-2 text-xs font-bold rounded-lg bg-white border border-[#B8892D] text-[#8C671D] hover:bg-[#F4ECDF] transition-all flex items-center gap-1.5"
+                        >
+                          <Pencil size={14} />
+                          Edit Aktivasi &amp; Realisasi
+                        </button>
+                      </>
                     )}
 
                     {inspectEvent.status === 'planned' ? (

@@ -1,6 +1,19 @@
 import { User, UserRole, EventItem, StatsData, ActivationType, OutletRanking, MonthTarget, SemesterTarget, YearTarget } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
 
+export function formatNominalInput(raw: string | number): string {
+  const digits = String(raw).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  const num = parseInt(digits, 10);
+  return isNaN(num) ? '' : num.toLocaleString('id-ID');
+}
+
+export function parseNominalInput(formatted: string | number): number {
+  const digits = String(formatted).replace(/[^0-9]/g, '');
+  const num = parseInt(digits, 10);
+  return isNaN(num) ? 0 : num;
+}
+
 export const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -690,6 +703,30 @@ export async function updateEvent(
       if (payload.targetRevenue !== undefined) updates.target_revenue = Number(payload.targetRevenue);
       if (payload.notes !== undefined) updates.notes = payload.notes;
 
+      if (payload.realization && typeof payload.realization === 'object') {
+        const { data: existingReal } = await supabase
+          .from('realizations')
+          .select('*')
+          .eq('event_id', eventId)
+          .maybeSingle();
+
+        const realUpsert = {
+          event_id: eventId,
+          completed_at: existingReal?.completed_at || new Date().toISOString(),
+          actual_qty: payload.realization.actualQty !== undefined ? Number(payload.realization.actualQty) : (existingReal?.actual_qty || 0),
+          actual_revenue: payload.realization.actualRevenue !== undefined ? Number(payload.realization.actualRevenue) : (Number(existingReal?.actual_revenue) || 0),
+          sdm: existingReal?.sdm || sdmArr || [],
+          evaluasi: payload.realization.evaluasi !== undefined ? payload.realization.evaluasi : (existingReal?.evaluasi || ''),
+          has_constraint: payload.realization.hasConstraint !== undefined ? !!payload.realization.hasConstraint : (existingReal?.has_constraint || false),
+          is_verified: true
+        };
+        const { error: realErr } = await supabase.from('realizations').upsert(realUpsert, { onConflict: 'event_id' });
+        if (realErr) {
+          return { success: false, message: realErr.message || 'Gagal memperbarui realisasi di Supabase' };
+        }
+        updates.status = 'completed';
+      }
+
       const { data, error } = await supabase
         .from('events')
         .update(updates)
@@ -759,6 +796,35 @@ export async function updateEvent(
     return await res.json();
   } catch (err) {
     console.error('updateEvent error:', err);
+    return { success: false, message: 'Gagal terhubung ke server' };
+  }
+}
+
+export async function deleteEvent(username: string, eventId: string): Promise<{ success: boolean; message?: string }> {
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      await supabase.from('event_photos').delete().eq('event_id', eventId);
+      await supabase.from('realizations').delete().eq('event_id', eventId);
+      const { error } = await supabase.from('events').delete().eq('id', eventId);
+      if (error) {
+        return { success: false, message: error.message || 'Gagal menghapus aktivasi di Supabase' };
+      }
+      return { success: true, message: `Kegiatan aktivasi ${eventId} berhasil dihapus` };
+    } catch (err: any) {
+      return { success: false, message: err.message || 'Gagal menghapus aktivasi di Supabase' };
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
+      method: 'DELETE',
+      headers: {
+        'x-user': username
+      }
+    });
+    return await res.json();
+  } catch (err) {
+    console.error('deleteEvent error:', err);
     return { success: false, message: 'Gagal terhubung ke server' };
   }
 }

@@ -672,9 +672,42 @@ app.put('/api/events/:id', (req, res) => {
   if (body.date) event.date = body.date;
   if (body.time) event.time = body.time;
   event.sdm = sdmArr;
-  if (body.targetQty !== undefined) event.targetQty = parseInt(body.targetQty, 10) || event.targetQty;
-  if (body.targetRevenue !== undefined) event.targetRevenue = parseInt(body.targetRevenue, 10) || event.targetRevenue;
+  if (body.targetQty !== undefined) {
+    const parsedQty = parseInt(body.targetQty, 10);
+    if (!isNaN(parsedQty)) event.targetQty = Math.max(0, parsedQty);
+  }
+  if (body.targetRevenue !== undefined) {
+    const parsedRev = parseInt(body.targetRevenue, 10);
+    if (!isNaN(parsedRev)) event.targetRevenue = Math.max(0, parsedRev);
+  }
   if (body.notes !== undefined) event.notes = body.notes;
+
+  // Admin can also edit realization (actualQty, actualRevenue, etc.)
+  if (user.role === 'admin' && body.realization && typeof body.realization === 'object') {
+    const r = body.realization;
+    const prev = event.realization || {
+      completedAt: new Date().toISOString(),
+      actualQty: 0,
+      actualRevenue: 0,
+      sdm: event.sdm || [],
+      evaluasi: '',
+      hasConstraint: false,
+      isVerified: true,
+      photos: []
+    };
+    const nextQty = r.actualQty !== undefined ? parseInt(r.actualQty, 10) : prev.actualQty;
+    const nextRev = r.actualRevenue !== undefined ? parseInt(r.actualRevenue, 10) : prev.actualRevenue;
+    event.realization = {
+      ...prev,
+      actualQty: !isNaN(nextQty) ? Math.max(0, nextQty) : prev.actualQty,
+      actualRevenue: !isNaN(nextRev) ? Math.max(0, nextRev) : prev.actualRevenue,
+      evaluasi: r.evaluasi !== undefined ? r.evaluasi : prev.evaluasi,
+      hasConstraint: r.hasConstraint !== undefined ? !!r.hasConstraint : prev.hasConstraint,
+      isVerified: true
+    };
+    event.status = 'completed';
+  }
+
   event.updatedAt = new Date().toISOString();
 
   events[index] = event;
@@ -684,6 +717,31 @@ app.put('/api/events/:id', (req, res) => {
     success: true,
     message: 'Rencana aktivasi berhasil diperbarui',
     event
+  });
+});
+
+// Hapus Event Aktivasi (Khusus Admin Area)
+app.delete('/api/events/:id', (req, res) => {
+  const user = req.user;
+  if (user.role !== 'admin') {
+    return res.status(403).json({
+      success: false,
+      message: 'Hanya Admin Area yang dapat menghapus kegiatan aktivasi'
+    });
+  }
+
+  const events = getEvents();
+  const index = events.findIndex(e => e.id.toUpperCase() === req.params.id.toUpperCase());
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: 'Kegiatan aktivasi tidak ditemukan' });
+  }
+
+  const [removed] = events.splice(index, 1);
+  saveEvents(events);
+
+  res.json({
+    success: true,
+    message: `Kegiatan aktivasi ${removed.id} berhasil dihapus`
   });
 });
 
