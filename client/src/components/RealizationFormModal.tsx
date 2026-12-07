@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { User, EventItem, ScreenType, PhotoDocumentation } from '../types';
 import { formatRupiah, submitRealization, uploadPhoto, formatNominalInput } from '../api';
-import { 
-  ChevronLeft, CheckCircle2, Store, Sparkles, Users, Receipt, Send, 
-  ShieldCheck, UploadCloud, Camera, Eye, Trash2, X, RefreshCw, Clock 
+import {
+  ChevronLeft, CheckCircle2, Store, Sparkles, Users, Receipt, Send,
+  ShieldCheck, UploadCloud, Camera, Eye, Trash2, X, RefreshCw, Clock
 } from 'lucide-react';
 
 interface RealizationFormModalProps {
@@ -79,10 +79,8 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
   }
 
   const currentEvent = event;
-  const [actualQty, setActualQty] = useState(currentEvent.targetQty || 0);
-  const [actualRevenue, setActualRevenue] = useState(
-    currentEvent.targetRevenue ? currentEvent.targetRevenue.toLocaleString('id-ID') : '0'
-  );
+  const [actualQty, setActualQty] = useState(0);
+  const [actualRevenue, setActualRevenue] = useState('0');
   const [sdm, setSdm] = useState(
     currentEvent.sdm && currentEvent.sdm.length > 0 ? currentEvent.sdm.join(', ') : currentUser.name
   );
@@ -208,8 +206,8 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
 
     const parsedRev = parseInt(actualRevenue.replace(/[^0-9]/g, ''), 10);
     const revNum = isNaN(parsedRev) ? (actualQty * 54000) : parsedRev;
-    const finalEvaluasi = hasConstraint && constraintNote 
-      ? `${evaluasi}. Kendala: ${constraintNote}` 
+    const finalEvaluasi = hasConstraint && constraintNote
+      ? `${evaluasi}. Kendala: ${constraintNote}`
       : evaluasi;
 
     const photos: PhotoDocumentation[] = photoSlots.map(s => ({
@@ -281,7 +279,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
         <div className="frow">
           <div className="field">
             <label>Qty Target (Box)</label>
-            <input 
+            <input
               type="text"
               value={`${currentEvent.targetQty || 0} Box`}
               readOnly
@@ -297,7 +295,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
           </div>
           <div className="field">
             <label>Target Sales (Rp)</label>
-            <input 
+            <input
               type="text"
               value={formatRupiah(currentEvent.targetRevenue || 0)}
               readOnly
@@ -317,27 +315,27 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
         <div className="frow">
           <div className="field">
             <label>Qty Terjual (Box)</label>
-            <input 
-              type="number" 
+            <input
+              type="number"
               min={0}
-              value={actualQty} 
+              value={actualQty}
               onChange={e => {
                 const val = Number(e.target.value);
                 setActualQty(val);
                 setActualRevenue((val * 54000).toLocaleString('id-ID'));
               }}
-              required 
+              required
             />
           </div>
           <div className="field">
             <label>Actual Sales (Rp)</label>
-            <input 
+            <input
               type="text"
               inputMode="numeric"
-              value={actualRevenue} 
+              value={actualRevenue}
               onChange={e => setActualRevenue(formatNominalInput(e.target.value))}
               placeholder="0"
-              required 
+              required
             />
           </div>
         </div>
@@ -374,36 +372,36 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
 
         <div className="field">
           <label>SDM Bertugas di Lapangan</label>
-          <input 
-            value={sdm} 
+          <input
+            value={sdm}
             onChange={e => setSdm(e.target.value)}
             placeholder="Nama petugas (cth: Nabila, Ayu)"
-            required 
+            required
           />
         </div>
 
         <div className="field">
           <label>Evaluasi Kegiatan</label>
-          <textarea 
-            value={evaluasi} 
+          <textarea
+            value={evaluasi}
             onChange={e => setEvaluasi(e.target.value)}
             placeholder="Bagaimana jalannya kegiatan, respon pembeli, dll..."
-            required 
+            required
           />
         </div>
 
         <div className="field" style={{ background: '#FFFDF5', padding: '10px 12px', borderRadius: '10px', border: '1px solid #FDE68A' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, cursor: 'pointer' }}>
-            <input 
-              type="checkbox" 
-              checked={hasConstraint} 
+            <input
+              type="checkbox"
+              checked={hasConstraint}
               onChange={e => setHasConstraint(e.target.checked)}
               style={{ width: '16px', height: '16px', minHeight: 'auto', margin: 0 }}
             />
             <span style={{ fontSize: '12px', fontWeight: 600, color: '#92400E' }}>Ada Kendala / Cuaca Buruk saat Event?</span>
           </label>
           {hasConstraint && (
-            <input 
+            <input
               style={{ marginTop: '8px' }}
               value={constraintNote}
               onChange={e => setConstraintNote(e.target.value)}
@@ -434,13 +432,13 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
           {photoSlots.map(slot => {
             const hasUploadedImage = !!slot.url;
             return (
-              <div 
+              <div
                 key={slot.id}
                 className={`photo-card ${hasUploadedImage ? 'has-photo' : ''}`}
                 onClick={() => handleTriggerUpload(slot.id)}
               >
                 {/* Hidden File Input */}
-                <input 
+                <input
                   type="file"
                   accept="image/*"
                   capture="environment"
@@ -457,14 +455,14 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
                 ) : hasUploadedImage ? (
                   <>
                     <div className="photo-card-thumb-wrap">
-                      <img 
-                        src={slot.url} 
-                        alt={slot.name} 
-                        className="photo-card-img" 
+                      <img
+                        src={slot.url}
+                        alt={slot.name}
+                        className="photo-card-img"
                         loading="lazy"
                       />
                       <div className="photo-card-actions">
-                        <button 
+                        <button
                           type="button"
                           className="photo-card-act-btn"
                           title="Perbesar / Lihat Foto"
@@ -475,7 +473,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
                         >
                           <Eye size={13} />
                         </button>
-                        <button 
+                        <button
                           type="button"
                           className="photo-card-act-btn"
                           title="Ganti Foto"
@@ -484,7 +482,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
                           <Camera size={13} />
                         </button>
                         {slot.isCustom && (
-                          <button 
+                          <button
                             type="button"
                             className="photo-card-act-btn"
                             title="Reset Foto"
@@ -518,9 +516,9 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
           })}
         </div>
 
-        <button 
-          className="cta green" 
-          style={{ margin: '18px 0 6px', width: '100%', opacity: submitting ? 0.7 : 1 }} 
+        <button
+          className="cta green"
+          style={{ margin: '18px 0 6px', width: '100%', opacity: submitting ? 0.7 : 1 }}
           type="submit"
           disabled={submitting}
         >
@@ -535,7 +533,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
           <div className="lightbox-content" onClick={e => e.stopPropagation()}>
             <div className="lightbox-header">
               <span>{previewPhoto.title}</span>
-              <button 
+              <button
                 type="button"
                 onClick={() => setPreviewPhoto(null)}
                 style={{ background: 'transparent', border: 'none', color: '#FAF6EE', cursor: 'pointer', padding: 4 }}
@@ -548,7 +546,7 @@ export const RealizationFormModal: React.FC<RealizationFormModalProps> = ({
             </div>
             <div className="lightbox-footer">
               <span>{previewPhoto.caption || 'Dokumentasi Resmi Amanda Brownies'}</span>
-              <button 
+              <button
                 type="button"
                 onClick={() => setPreviewPhoto(null)}
                 style={{ background: '#4F5B2A', border: 'none', color: '#FAF6EE', padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontWeight: 600 }}
