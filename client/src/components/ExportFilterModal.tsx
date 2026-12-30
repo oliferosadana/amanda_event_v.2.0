@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, EventItem, ActivationType } from '../types';
 import { formatRupiah, fetchActivationTypes, fetchUsers } from '../api';
+import { isSupabaseConfigured } from '../supabase';
 import * as XLSX from 'xlsx';
 import { FileSpreadsheet, X, Download, Filter, CheckCircle2, Store, Calendar, Layers, Check } from 'lucide-react';
 
@@ -142,36 +143,48 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
       const downloadUrl = `/api/export/excel?${params.toString()}`;
 
       let downloaded = false;
-      try {
-        const res = await fetch(downloadUrl, {
-          headers: {
-            'x-user': currentUser.username
-          }
-        });
+      if (!isSupabaseConfigured()) {
+        try {
+          const res = await fetch(downloadUrl, {
+            headers: {
+              'x-user': currentUser.username
+            }
+          });
 
-        if (res.ok) {
-          let filename = `Laporan_Aktivasi_${outletId !== 'all' ? outletId : 'SemuaCabang'}_${status !== 'all' ? status : 'Semua'}_${Date.now()}.xlsx`;
-          const disposition = res.headers.get('Content-Disposition');
-          if (disposition && disposition.includes('filename="')) {
-            const matches = disposition.match(/filename="([^"]+)"/);
-            if (matches && matches[1]) {
-              filename = matches[1];
+          const contentType = (res.headers.get('Content-Type') || '').toLowerCase();
+          const isExcelResponse =
+            contentType.includes('spreadsheetml') ||
+            contentType.includes('application/vnd.ms-excel') ||
+            contentType.includes('application/octet-stream');
+
+          if (res.ok && isExcelResponse) {
+            let filename = `Laporan_Aktivasi_${outletId !== 'all' ? outletId : 'SemuaCabang'}_${status !== 'all' ? status : 'Semua'}_${Date.now()}.xlsx`;
+            const disposition = res.headers.get('Content-Disposition');
+            if (disposition && disposition.includes('filename="')) {
+              const matches = disposition.match(/filename="([^"]+)"/);
+              if (matches && matches[1]) {
+                filename = matches[1];
+              }
+            }
+
+            const blob = await res.blob();
+            const headerBytes = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+            const isZipXlsx = headerBytes[0] === 0x50 && headerBytes[1] === 0x4b; // "PK"
+            if (isZipXlsx) {
+              const blobUrl = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = blobUrl;
+              link.download = filename;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              window.URL.revokeObjectURL(blobUrl);
+              downloaded = true;
             }
           }
-
-          const blob = await res.blob();
-          const blobUrl = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = blobUrl;
-          link.download = filename;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          window.URL.revokeObjectURL(blobUrl);
-          downloaded = true;
+        } catch (e) {
+          console.warn('Backend export unavailable, generating in browser with SheetJS...');
         }
-      } catch (e) {
-        console.warn('Backend export unavailable, generating in browser with SheetJS...');
       }
 
       // If backend was unavailable (e.g. static Cloudflare Pages hosting), generate XLSX directly in browser!
@@ -201,7 +214,7 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
         const ws1 = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ 'Keterangan': 'Tidak ada data kegiatan yang cocok dengan kriteria filter' }]);
         XLSX.utils.book_append_sheet(wb, ws1, 'Laporan Aktivasi');
 
-        if (currentUser.role === 'admin' && includeSummary) {
+        if ((currentUser.role === 'admin' || currentUser.role === 'viewer') && includeSummary) {
           const allUsers = await fetchUsers();
           let summaryUsers = allUsers.filter(u => u.role === 'pic');
           if (outletId && outletId !== 'all') {
@@ -209,7 +222,7 @@ export const ExportFilterModal: React.FC<ExportFilterModalProps> = ({
           }
           const summaryRows = summaryUsers.map(u => {
             const oEvents = matchingEvents.filter(e => (e.outletId || '').toUpperCase() === (u.outletId || '').toUpperCase());
-            const done = oEvents.filter(e => e.realization || e.status === 'completed' || e.status === 'verified');
+            const done = oEvents.filter(e => e.realization || e.status === 'completed');
             const totalRev = done.reduce((sum, e) => sum + (e.realization ? (e.realization.actualRevenue || 0) : 0), 0);
             const totalBox = done.reduce((sum, e) => sum + (e.realization ? (e.realization.actualQty || 0) : 0), 0);
             const targetRev = u.targetMonthlyRevenue || 0;
