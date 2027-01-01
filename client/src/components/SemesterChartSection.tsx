@@ -31,10 +31,34 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
   metricMode,
   onNavigate
 }) => {
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [selectedSemester, setSelectedSemester] = useState<1 | 2 | 'all'>(2); // Default to Semester 2 (since Nov is current)
+  const currentYear = new Date().getFullYear();
+  const currentSemester: 1 | 2 = new Date().getMonth() + 1 <= 6 ? 1 : 2;
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [selectedSemester, setSelectedSemester] = useState<1 | 2 | 'all'>(currentSemester);
   const [selectedOutlet, setSelectedOutlet] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'branch' | 'monthly' | 'comparison'>('branch');
+
+  const availableYears = useMemo(() => {
+    const set = new Set<number>();
+    const minYear = Math.min(2025, currentYear);
+    const maxYear = currentYear + 3;
+    for (let y = minYear; y <= maxYear; y++) set.add(y);
+    events.forEach(e => {
+      if (e.date) {
+        const y = Number(e.date.split('-')[0]);
+        if (!isNaN(y) && y > 2000) set.add(y);
+      }
+    });
+    users.forEach(u => {
+      if (u.yearlyTargets) {
+        Object.keys(u.yearlyTargets).forEach(k => {
+          const y = Number(k);
+          if (!isNaN(y) && y > 2000) set.add(y);
+        });
+      }
+    });
+    return Array.from(set).sort((a, b) => a - b);
+  }, [currentYear, events, users]);
 
   // Hover Tooltip State
   const [hoveredBar, setHoveredBar] = useState<{
@@ -368,9 +392,9 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
               onChange={e => setSelectedYear(Number(e.target.value))}
               className="bg-transparent text-xs font-bold text-[#231B14] focus:outline-none cursor-pointer"
             >
-              <option value={2025}>Tahun 2025</option>
-              <option value={2026}>Tahun 2026</option>
-              <option value={2027}>Tahun 2027</option>
+              {availableYears.map(y => (
+                <option key={y} value={y}>Tahun {y}</option>
+              ))}
             </select>
           </div>
 

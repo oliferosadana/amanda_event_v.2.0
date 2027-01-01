@@ -105,7 +105,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* SUMMARY */}
       <div className="summary" style={{ marginTop: onSwitchToDesktop ? '12px' : '-36px' }}>
         <div className="lbl">
-          <span>Semua Outlet • Nov 2026</span>
+          <span>Semua Outlet • {new Date().toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}</span>
           <span style={{ color: '#059669', fontWeight: 600 }}>12 Outlet Aktif</span>
         </div>
         <div className="big">42 Aktivasi <small>• Rp 68,4 jt revenue</small></div>

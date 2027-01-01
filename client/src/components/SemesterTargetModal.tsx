@@ -40,8 +40,10 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
     return initialOutletUsername || (picUsers[0]?.username || '');
   });
 
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [activeSemester, setActiveSemester] = useState<1 | 2>(2); // Default to Semester 2 (since Nov is month 11)
+  const currentYear = new Date().getFullYear();
+  const currentSemester: 1 | 2 = new Date().getMonth() + 1 <= 6 ? 1 : 2;
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [activeSemester, setActiveSemester] = useState<1 | 2>(currentSemester);
   const [saving, setSaving] = useState<boolean>(false);
 
   // Quick Distribute inputs
@@ -53,9 +55,23 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
     return picUsers.find(u => u.username === selectedUsername) || picUsers[0] || null;
   }, [picUsers, selectedUsername]);
 
+  const availableYears = useMemo(() => {
+    const set = new Set<number>();
+    const minYear = Math.min(2025, currentYear);
+    const maxYear = currentYear + 3;
+    for (let y = minYear; y <= maxYear; y++) set.add(y);
+    if (selectedUser?.yearlyTargets) {
+      Object.keys(selectedUser.yearlyTargets).forEach(k => {
+        const n = Number(k);
+        if (!isNaN(n) && n > 2000) set.add(n);
+      });
+    }
+    return Array.from(set).sort((a, b) => a - b);
+  }, [currentYear, selectedUser]);
+
   // Working copy of YearTarget
   const [yearTargetData, setYearTargetData] = useState<YearTarget>(() => {
-    return generateDefaultYearlyTarget(2026);
+    return generateDefaultYearlyTarget(currentYear);
   });
 
   // When selected user or year changes, sync working copy
@@ -228,22 +244,39 @@ export const SemesterTargetModal: React.FC<SemesterTargetModalProps> = ({
           </button>
         </div>
 
-        {/* MODAL CONTROLS BAR: OUTLET SELECTOR & SEMESTER TABS */}
-        <div className="bg-[#FAF6EE] border-b border-[#D8C9A8] p-3 sm:p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          {/* Outlet Picker */}
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <Store size={16} className="text-[#4F5B2A] shrink-0" />
-            <select
-              value={selectedUsername}
-              onChange={e => setSelectedUsername(e.target.value)}
-              className="w-full text-xs font-bold py-2 px-3 rounded-lg border border-[#D8C9A8] bg-white text-[#231B14] focus:outline-none focus:border-[#4F5B2A] shadow-xs"
-            >
-              {picUsers.map(u => (
-                <option key={u.username} value={u.username}>
-                  {u.outletName} ({u.outletId || 'OUT'}) — PIC: {u.name}
-                </option>
-              ))}
-            </select>
+        {/* MODAL CONTROLS BAR: OUTLET SELECTOR, YEAR & SEMESTER TABS */}
+        <div className="bg-[#FAF6EE] border-b border-[#D8C9A8] p-3 sm:p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            {/* Outlet Picker */}
+            <div className="flex items-center gap-2 flex-1 max-w-md">
+              <Store size={16} className="text-[#4F5B2A] shrink-0" />
+              <select
+                value={selectedUsername}
+                onChange={e => setSelectedUsername(e.target.value)}
+                className="w-full text-xs font-bold py-2 px-3 rounded-lg border border-[#D8C9A8] bg-white text-[#231B14] focus:outline-none focus:border-[#4F5B2A] shadow-xs"
+              >
+                {picUsers.map(u => (
+                  <option key={u.username} value={u.username}>
+                    {u.outletName} ({u.outletId || 'OUT'}) — PIC: {u.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Year Picker */}
+            <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-[#D8C9A8] shadow-xs shrink-0">
+              <Calendar size={14} className="text-[#4F5B2A] shrink-0" />
+              <select
+                value={selectedYear}
+                onChange={e => setSelectedYear(Number(e.target.value))}
+                className="bg-transparent text-xs font-bold text-[#231B14] focus:outline-none cursor-pointer"
+                aria-label="Pilih Tahun Target"
+              >
+                {availableYears.map(y => (
+                  <option key={y} value={y}>Tahun {y}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {/* 2 Semester Switcher Tabs */}
