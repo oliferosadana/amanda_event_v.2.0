@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { User, EventItem, ScreenType } from '../types';
 import { fetchUsers, formatRupiah } from '../api';
 import { SemesterChartSection } from './SemesterChartSection';
+import { copySectionAsImage } from '../utils/copySectionImage';
 import { 
   BarChart3, 
   PieChart, 
@@ -19,7 +20,9 @@ import {
   Banknote,
   PackageCheck,
   ChevronDown,
-  Info
+  Info,
+  Copy,
+  Check
 } from 'lucide-react';
 
 interface VisualAnalyticsViewProps {
@@ -49,6 +52,30 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
   const [filterMonth, setFilterMonth] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  const [copyingSection, setCopyingSection] = useState<string | null>(null);
+  const overallSectionRef = useRef<HTMLElement | null>(null);
+  const filterSectionRef = useRef<HTMLElement | null>(null);
+
+  const handleCopySection = async (
+    key: 'overall' | 'filter',
+    ref: React.RefObject<HTMLElement | null>,
+    filename: string,
+    label: string
+  ) => {
+    setCopyingSection(key);
+    const result = await copySectionAsImage(ref.current, filename);
+    setCopyingSection(null);
+    if (result === 'copied') {
+      setCopiedSection(key);
+      onToast(`${label} disalin sebagai gambar! Siap di-paste (Ctrl+V).`);
+      setTimeout(() => setCopiedSection(prev => (prev === key ? null : prev)), 2000);
+    } else if (result === 'downloaded') {
+      onToast(`Browser membatasi clipboard; ${label} diunduh sebagai PNG.`);
+    } else {
+      onToast(`Gagal menyalin ${label}.`);
+    }
+  };
 
   // Hover Tooltip State
   const [hoveredBar, setHoveredBar] = useState<{
@@ -456,7 +483,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
       {/* 1. GRAFIK KESELURUHAN (OVERALL PERFORMANCE CHART) */}
       {/* ==================================================================== */}
       {(sectionView === 'all' || sectionView === 'overall') && (
-      <section className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
+      <section ref={overallSectionRef} className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D8C9A8]/40 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -470,8 +497,8 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             </p>
           </div>
 
-          {/* Legend */}
-          <div className="flex items-center gap-4 text-xs font-semibold pl-4.5 sm:pl-0">
+          {/* Legend & Copy Button */}
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold pl-4.5 sm:pl-0">
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#4F5B2A]"></span>
               <span className="text-[#231B14]">Realisasi Tercapai</span>
@@ -480,6 +507,17 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
               <span className="w-3.5 h-3.5 rounded bg-[#D8C9A8] border border-[#B8892D]"></span>
               <span className="text-[#625547]">Target Cabang</span>
             </div>
+            <button
+              type="button"
+              data-no-capture="true"
+              onClick={() => handleCopySection('overall', overallSectionRef, 'grafik-keseluruhan', 'Grafik Keseluruhan')}
+              disabled={copyingSection === 'overall'}
+              className="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-[#FAF6EE] hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5 transition-all"
+              title="Salin grafik ini sebagai gambar untuk di-paste"
+            >
+              {copiedSection === 'overall' ? <Check size={13} /> : <Copy size={13} />}
+              <span>{copyingSection === 'overall' ? 'Menyalin...' : copiedSection === 'overall' ? 'Tersalin' : 'Salin Grafik'}</span>
+            </button>
           </div>
         </div>
 
@@ -634,6 +672,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
           events={events}
           metricMode={metricMode}
           onNavigate={onNavigate}
+          onToast={onToast}
         />
       )}
 
@@ -641,7 +680,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
       {/* 3. GRAFIK FILTER (FILTERED DEEP-DIVE CHART) */}
       {/* ==================================================================== */}
       {(sectionView === 'all' || sectionView === 'filter') && (
-      <section className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
+      <section ref={filterSectionRef} className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D8C9A8]/40 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -655,15 +694,29 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             </p>
           </div>
 
-          {hasActiveFilter && (
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {hasActiveFilter && (
+              <button
+                data-no-capture="true"
+                onClick={resetFilters}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#FAF6EE] text-[#625547] hover:text-[#231B14] border border-[#D8C9A8] flex items-center gap-1 transition-all"
+              >
+                <RotateCcw size={12} />
+                <span>Reset Filter</span>
+              </button>
+            )}
             <button
-              onClick={resetFilters}
-              className="self-start sm:self-auto px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#FAF6EE] text-[#625547] hover:text-[#231B14] border border-[#D8C9A8] flex items-center gap-1 transition-all"
+              type="button"
+              data-no-capture="true"
+              onClick={() => handleCopySection('filter', filterSectionRef, 'grafik-filter', 'Grafik Filter')}
+              disabled={copyingSection === 'filter'}
+              className="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-[#FAF6EE] hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5 transition-all"
+              title="Salin grafik ini sebagai gambar untuk di-paste"
             >
-              <RotateCcw size={12} />
-              <span>Reset Filter</span>
+              {copiedSection === 'filter' ? <Check size={13} /> : <Copy size={13} />}
+              <span>{copyingSection === 'filter' ? 'Menyalin...' : copiedSection === 'filter' ? 'Tersalin' : 'Salin Grafik'}</span>
             </button>
-          )}
+          </div>
         </div>
 
         {/* Interactive Filter Controls Bar */}

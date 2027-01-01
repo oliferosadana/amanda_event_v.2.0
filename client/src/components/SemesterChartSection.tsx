@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { User, EventItem, ScreenType } from '../types';
 import { formatRupiah, MONTH_NAMES } from '../api';
+import { copySectionAsImage } from '../utils/copySectionImage';
 import { 
   BarChart3, 
   Target, 
@@ -15,7 +16,9 @@ import {
   Banknote,
   PackageCheck,
   Layers,
-  Sparkles
+  Sparkles,
+  Copy,
+  Check
 } from 'lucide-react';
 
 interface SemesterChartSectionProps {
@@ -23,14 +26,34 @@ interface SemesterChartSectionProps {
   events: EventItem[];
   metricMode: 'revenue' | 'box';
   onNavigate?: (screen: ScreenType, eventId?: string) => void;
+  onToast?: (msg: string) => void;
 }
 
 export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
   users,
   events,
   metricMode,
-  onNavigate
+  onNavigate,
+  onToast
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [copying, setCopying] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopySemester = async () => {
+    setCopying(true);
+    const result = await copySectionAsImage(sectionRef.current, `grafik-semester-${selectedYear}`);
+    setCopying(false);
+    if (result === 'copied') {
+      setCopied(true);
+      onToast?.('Grafik Kinerja Semester disalin sebagai gambar! Siap di-paste (Ctrl+V).');
+      setTimeout(() => setCopied(false), 2000);
+    } else if (result === 'downloaded') {
+      onToast?.('Browser membatasi clipboard; Grafik Kinerja Semester diunduh sebagai PNG.');
+    } else {
+      onToast?.('Gagal menyalin Grafik Kinerja Semester.');
+    }
+  };
   const currentYear = new Date().getFullYear();
   const currentSemester: 1 | 2 = new Date().getMonth() + 1 <= 6 ? 1 : 2;
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
@@ -364,7 +387,7 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
   }, [monthlyProgressionData, metricMode]);
 
   return (
-    <section className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
+    <section ref={sectionRef} className="bg-white rounded-2xl border border-[#D8C9A8] p-5 md:p-6 shadow-xs flex flex-col gap-5">
       {/* SECTION HEADER & CONTROLS */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#D8C9A8]/40 pb-4">
         <div>
@@ -384,6 +407,17 @@ export const SemesterChartSection: React.FC<SemesterChartSectionProps> = ({
 
         {/* Top Control Filters (Tahun & Semester Switcher) */}
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-no-capture="true"
+            onClick={handleCopySemester}
+            disabled={copying}
+            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-[#FAF6EE] hover:bg-[#EDE4D3] text-[#4F5B2A] border border-[#D8C9A8] flex items-center gap-1.5 transition-all"
+            title="Salin grafik ini sebagai gambar untuk di-paste"
+          >
+            {copied ? <Check size={13} /> : <Copy size={13} />}
+            <span>{copying ? 'Menyalin...' : copied ? 'Tersalin' : 'Salin Grafik'}</span>
+          </button>
           {/* Tahun Selector */}
           <div className="flex items-center gap-1.5 bg-[#FAF6EE] px-2.5 py-1.5 rounded-xl border border-[#D8C9A8]">
             <Calendar size={13} className="text-[#625547]" />
