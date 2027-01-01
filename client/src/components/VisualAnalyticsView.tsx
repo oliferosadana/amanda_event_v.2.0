@@ -47,7 +47,11 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
   // Section Navigation: 'all' | 'overall' | 'semester' | 'filter'
   const [sectionView, setSectionView] = useState<'all' | 'overall' | 'semester' | 'filter'>('all');
 
-  // Filter States for Chart 2 (Grafik Filter)
+  // Global Year Filter for Top KPIs & Overall Chart
+  const [globalYear, setGlobalYear] = useState<string>('all');
+
+  // Filter States for Chart 3 (Grafik Filter)
+  const [filterYear, setFilterYear] = useState<string>('all');
   const [filterOutlet, setFilterOutlet] = useState<string>('all');
   const [filterMonth, setFilterMonth] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
@@ -122,17 +126,31 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
     return Array.from(map.values());
   }, [users, events]);
 
-  // Distinct months from events
+  // Distinct years from events + current year
+  const yearList = useMemo(() => {
+    const set = new Set<string>();
+    set.add(String(new Date().getFullYear()));
+    events.forEach(e => {
+      if (e.date && e.date.length >= 4) {
+        const y = e.date.slice(0, 4);
+        if (/^\d{4}$/.test(y)) set.add(y);
+      }
+    });
+    return Array.from(set).sort().reverse();
+  }, [events]);
+
+  // Distinct months from events (filtered by filterYear when set)
   const monthList = useMemo(() => {
     const set = new Set<string>();
     events.forEach(e => {
       if (e.date) {
+        if (filterYear !== 'all' && !e.date.startsWith(filterYear)) return;
         const ym = e.date.slice(0, 7);
         if (ym.length === 7) set.add(ym);
       }
     });
     return Array.from(set).sort().reverse();
-  }, [events]);
+  }, [events, filterYear]);
 
   // Distinct types from events
   const typeList = useMemo(() => {
@@ -143,12 +161,17 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
     return Array.from(set).sort();
   }, [events]);
 
+  const yearScopedEvents = useMemo(() => {
+    if (globalYear === 'all') return events;
+    return events.filter(e => (e.date || '').startsWith(globalYear));
+  }, [events, globalYear]);
+
   // ====================================================================
   // DATA PREPARATION FOR 1. GRAFIK KESELURUHAN (ALL OUTLETS COMPARED)
   // ====================================================================
   const overallOutletStats = useMemo(() => {
     return outletList.map(ot => {
-      const otEvents = events.filter(e => (e.outletId || '').toUpperCase() === ot.code);
+      const otEvents = yearScopedEvents.filter(e => (e.outletId || '').toUpperCase() === ot.code);
       const userProfile = users.find(u => (u.outletId || '').toUpperCase() === ot.code);
 
       let targetRev = 0;
@@ -193,7 +216,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
         plannedCount
       };
     });
-  }, [outletList, events, users, metricMode]);
+  }, [outletList, yearScopedEvents, users, metricMode]);
 
   // Global KPIs across everything
   const globalKpis = useMemo(() => {
@@ -201,7 +224,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
     let totActualRev = 0;
     let totTargetBox = 0;
     let totActualBox = 0;
-    let totEvents = events.length;
+    let totEvents = yearScopedEvents.length;
     let totCompleted = 0;
 
     overallOutletStats.forEach(o => {
@@ -227,12 +250,12 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
       totEvents,
       totCompleted
     };
-  }, [overallOutletStats, events, metricMode]);
+  }, [overallOutletStats, yearScopedEvents, metricMode]);
 
   // Distribution by Activation Type for Donut Breakdown
   const typeDistribution = useMemo(() => {
     const map = new Map<string, { type: string; count: number; actualRev: number; actualBox: number }>();
-    events.forEach(e => {
+    yearScopedEvents.forEach(e => {
       const t = e.type || 'Lainnya';
       const cur = map.get(t) || { type: t, count: 0, actualRev: 0, actualBox: 0 };
       cur.count++;
@@ -258,13 +281,16 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
         color: colors[idx % colors.length]
       };
     });
-  }, [events, metricMode]);
+  }, [yearScopedEvents, metricMode]);
 
   // ====================================================================
-  // DATA PREPARATION FOR 2. GRAFIK FILTER (SEGMENTED / DEEP DIVE)
+  // DATA PREPARATION FOR 3. GRAFIK FILTER (SEGMENTED / DEEP DIVE)
   // ====================================================================
   const filteredEvents = useMemo(() => {
     return events.filter(e => {
+      if (filterYear !== 'all' && !(e.date || '').startsWith(filterYear)) {
+        return false;
+      }
       if (filterOutlet !== 'all' && (e.outletId || '').toUpperCase() !== filterOutlet.toUpperCase()) {
         return false;
       }
@@ -288,7 +314,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
       }
       return true;
     });
-  }, [events, filterOutlet, filterMonth, filterType, filterStatus]);
+  }, [events, filterYear, filterOutlet, filterMonth, filterType, filterStatus]);
 
   // Filtered Slice KPIs
   const filteredKpis = useMemo(() => {
@@ -317,6 +343,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
   }, [filteredEvents, metricMode]);
 
   const resetFilters = () => {
+    setFilterYear('all');
     setFilterOutlet('all');
     setFilterMonth('all');
     setFilterType('all');
@@ -324,7 +351,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
     onToast('Filter grafik direset ke semua');
   };
 
-  const hasActiveFilter = filterOutlet !== 'all' || filterMonth !== 'all' || filterType !== 'all' || filterStatus !== 'all';
+  const hasActiveFilter = filterYear !== 'all' || filterOutlet !== 'all' || filterMonth !== 'all' || filterType !== 'all' || filterStatus !== 'all';
 
   return (
     <div className="flex flex-col gap-6">
@@ -346,8 +373,24 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
           </p>
         </div>
 
-        {/* Global Metric Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#FAF6EE] rounded-xl border border-[#D8C9A8]">
+        {/* Global Metric & Year Switcher */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 bg-[#FAF6EE] px-2.5 py-1.5 rounded-xl border border-[#D8C9A8]">
+            <Calendar size={14} className="text-[#4F5B2A]" />
+            <select
+              value={globalYear}
+              onChange={e => setGlobalYear(e.target.value)}
+              className="bg-transparent text-xs font-bold text-[#231B14] focus:outline-none cursor-pointer"
+              aria-label="Filter Tahun Grafik Keseluruhan"
+            >
+              <option value="all">Semua Tahun</option>
+              {yearList.map(y => (
+                <option key={y} value={y}>Tahun {y}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5 p-1 bg-[#FAF6EE] rounded-xl border border-[#D8C9A8]">
           <button
             onClick={() => setMetricMode('revenue')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
@@ -370,6 +413,7 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             <PackageCheck size={14} />
             <span>Volume (Box)</span>
           </button>
+          </div>
         </div>
       </div>
 
@@ -720,7 +764,31 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
         </div>
 
         {/* Interactive Filter Controls Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3.5 bg-[#FAF6EE] rounded-xl border border-[#D8C9A8]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 p-3.5 bg-[#FAF6EE] rounded-xl border border-[#D8C9A8]">
+          {/* 0. Filter Tahun */}
+          <div className="flex flex-col gap-1">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#625547]">Tahun</label>
+            <div className="relative">
+              <select
+                value={filterYear}
+                onChange={e => {
+                  const val = e.target.value;
+                  setFilterYear(val);
+                  if (val !== 'all' && filterMonth !== 'all' && !filterMonth.startsWith(val)) {
+                    setFilterMonth('all');
+                  }
+                }}
+                className="w-full text-xs font-semibold py-2 pl-2.5 pr-7 rounded-lg border border-[#D8C9A8] bg-white text-[#231B14] focus:outline-none focus:border-[#4F5B2A] appearance-none"
+              >
+                <option value="all">Semua Tahun</option>
+                {yearList.map(y => (
+                  <option key={y} value={y}>Tahun {y}</option>
+                ))}
+              </select>
+              <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#625547] pointer-events-none" />
+            </div>
+          </div>
+
           {/* 1. Filter Outlet */}
           <div className="flex flex-col gap-1">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#625547]">Cabang Outlet</label>

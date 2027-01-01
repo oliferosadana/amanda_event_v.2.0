@@ -58,6 +58,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
   const [selectedOutlet, setSelectedOutlet] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [selectedYear, setSelectedYear] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [inspectEvent, setInspectEvent] = useState<EventItem | null>(null);
   const [adminPreviewPhoto, setAdminPreviewPhoto] = useState<{ title: string; url: string; caption?: string } | null>(null);
@@ -211,9 +212,27 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
     return Array.from(map.values());
   }, [events]);
 
+  const availableYears = useMemo(() => {
+    const set = new Set<string>();
+    const curYear = new Date().getFullYear();
+    set.add(String(curYear));
+    events.forEach(e => {
+      if (e.date && e.date.length >= 4) {
+        const y = e.date.slice(0, 4);
+        if (/^\d{4}$/.test(y)) set.add(y);
+      }
+    });
+    return Array.from(set).sort().reverse();
+  }, [events]);
+
+  const yearScopedEvents = useMemo(() => {
+    if (selectedYear === 'all') return events;
+    return events.filter(e => (e.date || '').startsWith(selectedYear));
+  }, [events, selectedYear]);
+
   // Filtered events
   const filteredEvents = useMemo(() => {
-    return events.filter(e => {
+    return yearScopedEvents.filter(e => {
       // Outlet filter
       if (selectedOutlet !== 'all' && e.outletId !== selectedOutlet) return false;
 
@@ -239,11 +258,11 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
       return true;
     });
-  }, [events, selectedOutlet, selectedStatus, selectedType, searchQuery]);
+  }, [yearScopedEvents, selectedOutlet, selectedStatus, selectedType, searchQuery]);
 
   // Aggregate KPI calculations
   const kpis = useMemo(() => {
-    const totalEvents = events.length;
+    const totalEvents = yearScopedEvents.length;
     let completedCount = 0;
     let plannedCount = 0;
     let totalTargetRev = 0;
@@ -254,7 +273,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
     let verifiedCount = 0;
     let unverifiedCount = 0;
 
-    events.forEach(e => {
+    yearScopedEvents.forEach(e => {
       totalTargetRev += e.targetRevenue || 0;
       totalTargetBox += e.targetQty || 0;
       if (e.status === 'completed' || !!e.realization) {
@@ -292,7 +311,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
       unverifiedCount,
       verifiedPercent
     };
-  }, [events]);
+  }, [yearScopedEvents]);
 
   // Per outlet breakdown
   const outletBreakdown = useMemo(() => {
@@ -301,7 +320,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
       stats[o.code] = { code: o.code, name: o.name, count: 0, completed: 0, actualRev: 0, targetRev: 0 };
     });
 
-    events.forEach(e => {
+    yearScopedEvents.forEach(e => {
       const code = e.outletId || 'BPP';
       if (!stats[code]) {
         stats[code] = { code, name: e.outletName.replace('Amanda Brownies ', ''), count: 0, completed: 0, actualRev: 0, targetRev: 0 };
@@ -315,7 +334,7 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
     });
 
     return Object.values(stats).sort((a, b) => b.actualRev - a.actualRev);
-  }, [events, outlets]);
+  }, [yearScopedEvents, outlets]);
 
   const handleVerify = async (e: React.MouseEvent, eventId: string) => {
     e.stopPropagation();
@@ -650,13 +669,25 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
 
                 {/* Dropdown Filters */}
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* Year Filter */}
+                  <select
+                    value={selectedYear}
+                    onChange={e => setSelectedYear(e.target.value)}
+                    className="text-xs py-2 px-2.5 rounded-lg border border-[#D8C9A8] bg-[#FAF6EE] text-[#231B14] font-semibold outline-none cursor-pointer focus:border-[#4F5B2A]"
+                  >
+                    <option value="all">Semua Tahun</option>
+                    {availableYears.map(y => (
+                      <option key={y} value={y}>Tahun {y}</option>
+                    ))}
+                  </select>
+
                   {/* Outlet Filter */}
                   <select
                     value={selectedOutlet}
                     onChange={e => setSelectedOutlet(e.target.value)}
                     className="text-xs py-2 px-2.5 rounded-lg border border-[#D8C9A8] bg-[#FAF6EE] text-[#231B14] font-semibold outline-none cursor-pointer focus:border-[#4F5B2A]"
                   >
-                    <option value="all">Semua Cabang ({events.length})</option>
+                    <option value="all">Semua Cabang ({yearScopedEvents.length})</option>
                     {outlets.map(o => (
                       <option key={o.code} value={o.code}>
                         {o.name} ({o.code})
@@ -702,9 +733,10 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
                   </select>
 
                   {/* Reset filter button */}
-                  {(selectedOutlet !== 'all' || selectedStatus !== 'all' || selectedType !== 'all' || searchQuery) && (
+                  {(selectedYear !== 'all' || selectedOutlet !== 'all' || selectedStatus !== 'all' || selectedType !== 'all' || searchQuery) && (
                     <button
                       onClick={() => {
+                        setSelectedYear('all');
                         setSelectedOutlet('all');
                         setSelectedStatus('all');
                         setSelectedType('all');
@@ -722,7 +754,8 @@ export const AdminDesktopPortal: React.FC<AdminDesktopPortalProps> = ({
               <div className="bg-[#EDE4D3] px-4 py-2 border-b border-[#D8C9A8] flex items-center justify-between text-xs text-[#625547]">
                 <div>
                   Menampilkan <span className="font-bold text-[#231B14]">{filteredEvents.length}</span> dari total{' '}
-                  <span className="font-bold text-[#231B14]">{events.length}</span> event aktivasi
+                  <span className="font-bold text-[#231B14]">{yearScopedEvents.length}</span> event aktivasi
+                  {selectedYear !== 'all' && <span className="font-semibold text-[#4F5B2A]"> (Tahun {selectedYear})</span>}
                 </div>
                 {selectedOutlet !== 'all' && (
                   <span className="bg-[#FAF6EE] text-[#4F5B2A] font-bold px-2 py-0.5 rounded text-[11px] border border-[#D8C9A8]">
