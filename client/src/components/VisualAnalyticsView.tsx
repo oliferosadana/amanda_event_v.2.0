@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { User, EventItem, ScreenType } from '../types';
-import { fetchUsers, formatRupiah } from '../api';
+import { fetchUsers, formatRupiah, MONTH_NAMES } from '../api';
 import { SemesterChartSection } from './SemesterChartSection';
 import { copySectionAsImage } from '../utils/copySectionImage';
 import { 
@@ -47,8 +47,9 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
   // Section Navigation: 'all' | 'overall' | 'semester' | 'filter'
   const [sectionView, setSectionView] = useState<'all' | 'overall' | 'semester' | 'filter'>('all');
 
-  // Global Year Filter for Top KPIs & Overall Chart
+  // Global Year & Month Filter for Top KPIs & Overall Chart
   const [globalYear, setGlobalYear] = useState<string>('all');
+  const [globalMonth, setGlobalMonth] = useState<string>('all');
 
   // Filter States for Chart 3 (Grafik Filter)
   const [filterYear, setFilterYear] = useState<string>('all');
@@ -162,9 +163,12 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
   }, [events]);
 
   const yearScopedEvents = useMemo(() => {
-    if (globalYear === 'all') return events;
-    return events.filter(e => (e.date || '').startsWith(globalYear));
-  }, [events, globalYear]);
+    return events.filter(e => {
+      if (globalYear !== 'all' && !(e.date || '').startsWith(globalYear)) return false;
+      if (globalMonth !== 'all' && (e.date || '').slice(5, 7) !== globalMonth) return false;
+      return true;
+    });
+  }, [events, globalYear, globalMonth]);
 
   // ====================================================================
   // DATA PREPARATION FOR 1. GRAFIK KESELURUHAN (ALL OUTLETS COMPARED)
@@ -541,8 +545,36 @@ export const VisualAnalyticsView: React.FC<VisualAnalyticsViewProps> = ({
             </p>
           </div>
 
-          {/* Legend & Copy Button */}
-          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold pl-4.5 sm:pl-0">
+          {/* Legend, Year/Month Filters & Copy Button */}
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold pl-4.5 sm:pl-0">
+            <div className="flex items-center gap-1.5 bg-[#FAF6EE] px-2.5 py-1.5 rounded-lg border border-[#D8C9A8]">
+              <Calendar size={13} className="text-[#4F5B2A]" />
+              <select
+                value={globalYear}
+                onChange={e => setGlobalYear(e.target.value)}
+                className="bg-transparent text-xs font-bold text-[#231B14] focus:outline-none cursor-pointer"
+                aria-label="Filter Tahun Grafik Keseluruhan"
+              >
+                <option value="all">Semua Tahun</option>
+                {yearList.map(y => (
+                  <option key={y} value={y}>Tahun {y}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-1.5 bg-[#FAF6EE] px-2.5 py-1.5 rounded-lg border border-[#D8C9A8]">
+              <select
+                value={globalMonth}
+                onChange={e => setGlobalMonth(e.target.value)}
+                className="bg-transparent text-xs font-bold text-[#231B14] focus:outline-none cursor-pointer"
+                aria-label="Filter Bulan Grafik Keseluruhan"
+              >
+                <option value="all">Semua Bulan</option>
+                {MONTH_NAMES.map((name, idx) => {
+                  const val = String(idx + 1).padStart(2, '0');
+                  return <option key={val} value={val}>{name}</option>;
+                })}
+              </select>
+            </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#4F5B2A]"></span>
               <span className="text-[#231B14]">Realisasi Tercapai</span>
